@@ -147,3 +147,48 @@
   font-size: 22rpx;
   color: #9CA3AF;
 }
+
+/* 列表标题行 */
+.list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+.mode-tag {
+  font-size: 20rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 8rpx;
+  font-weight: 500;
+}
+.mode-tag.mode-ai {
+  background: rgba(91,107,181,0.12);
+  color: #5B6BB5;
+}
+.mode-tag.mode-search {
+  background: rgba(107,114,128,0.12);
+  color: #6B7280;
+}
+
+/* AI智能归类按钮 */
+.ai-section {
+  margin-top: 32rpx;
+  text-align: center;
+}
+.btn-ai {
+  background: linear-gradient(135deg, #5B6BB5, #7B8BD5);
+  color: #FFFFFF;
+  font-size: 28rpx;
+  font-weight: 600;
+  border-radius: 12rpx;
+  padding: 20rpx 0;
+  width: 100%;
+}
+.btn-ai[disabled] {
+  opacity: 0.6;
+}
+.ai-tip {
+  font-size: 22rpx;
+  color: #9CA3AF;
+  margin-top: 12rpx;
+}

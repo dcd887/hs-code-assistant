@@ -7,54 +7,84 @@ Page({
     loading: true,
     recommendations: [],
     disclaimer: '本结果仅供参考，实际归类以海关核定为准',
-    serviceUnavailable: false,
+    mode: 'search', // search / ai / ai_fallback
+    aiLoading: false,
+    notFound: false,
     feedbackEmail: ''
   },
 
   onLoad(options) {
     const description = decodeURIComponent(options.description || '')
     this.setData({ description })
-    this.classify(description)
+    this.search(description)
   },
 
-  classify(description) {
-    const apiBase = app.globalData.apiBase
-    wx.request({
-      url: `${apiBase}/api/classify`,
+  // 默认本地搜索（稳定）
+  search(description) {
+    this.setData({ loading: true, notFound: false })
+    app.request({
+      path: '/api/classify',
       method: 'POST',
       data: { description },
-      header: { 'content-type': 'application/json' },
-      timeout: 30000,
       success: (res) => {
         if (res.statusCode === 200 && res.data) {
           const recs = res.data.recommendations || []
-          const isUnavailable = res.data.status === 'service_unavailable'
           this.setData({
             recommendations: recs,
             disclaimer: res.data.disclaimer || this.data.disclaimer,
-            serviceUnavailable: isUnavailable,
+            mode: res.data.mode || 'search',
+            notFound: res.data.status === 'not_found',
             feedbackEmail: (res.data.feedback && res.data.feedback.email) || ''
           })
           if (recs.length > 0) {
-            app.addHistory({
-              description,
-              topResult: recs[0]
-            })
+            app.addHistory({ description, topResult: recs[0] })
           }
         } else {
-          this.setData({ recommendations: [], serviceUnavailable: true })
+          this.setData({ recommendations: [], notFound: true })
         }
       },
       fail: () => {
         this.setData({
           recommendations: [],
-          serviceUnavailable: true,
-          disclaimer: '网络连接失败，请检查网络后重试。如持续出现此问题，请通过下方方式反馈。',
-          feedbackEmail: 'hq15012670635@163.com'
+          notFound: true,
+          disclaimer: '网络连接失败，请检查网络后重试。'
         })
       },
       complete: () => {
         this.setData({ loading: false })
+      }
+    })
+  },
+
+  // AI智能归类（可选增强）
+  aiClassify() {
+    this.setData({ aiLoading: true })
+    app.request({
+      path: '/api/classify/ai',
+      method: 'POST',
+      data: { description: this.data.description },
+      success: (res) => {
+        if (res.statusCode === 200 && res.data) {
+          const recs = res.data.recommendations || []
+          this.setData({
+            recommendations: recs,
+            disclaimer: res.data.disclaimer || this.data.disclaimer,
+            mode: res.data.mode || 'ai',
+            notFound: res.data.status === 'not_found' && recs.length === 0,
+            feedbackEmail: (res.data.feedback && res.data.feedback.email) || ''
+          })
+          if (recs.length > 0) {
+            wx.showToast({ title: 'AI归类完成', icon: 'success' })
+          } else if (res.data.status === 'ai_unavailable') {
+            wx.showToast({ title: 'AI暂不可用，已显示数据库结果', icon: 'none' })
+          }
+        }
+      },
+      fail: () => {
+        wx.showToast({ title: 'AI服务请求失败', icon: 'none' })
+      },
+      complete: () => {
+        this.setData({ aiLoading: false })
       }
     })
   },
@@ -84,7 +114,7 @@ Page({
   },
 
   retry() {
-    this.setData({ loading: true, recommendations: [], serviceUnavailable: false })
-    this.classify(this.data.description)
+    this.setData({ loading: true, recommendations: [], notFound: false })
+    this.search(this.data.description)
   }
 })

@@ -473,46 +473,81 @@ def root():
     return {"status": "ok", "service": "税则通", "version": "1.0.0"}
 
 
+def _format_search_results(items: list, description: str) -> list:
+    """将 fuzzy_search 原始结果格式化为前端可展示的结构"""
+    results = []
+    for idx, item in enumerate(items[:5]):
+        base_name = _clean(item.get("name", ""))
+        hs4 = _get_hs4_desc(item.get("hs_code", ""))
+        display_name = f"{base_name}（{hs4}）" if hs4 and len(base_name) <= 4 else base_name
+        desc = _clean(item.get("description", ""))
+        conf = round(0.9 - idx * 0.08, 2)  # 第一名0.9，依次递减
+        comprehensive = ((1 + item["import_tariff"]/100) * (1 + item["vat_rate"]/100) - 1) * 100
+        results.append({
+            "hs_code": item["hs_code"],
+            "name": display_name,
+            "confidence": conf,
+            "reason": f"税则数据库匹配：{desc or base_name}",
+            "tax": {
+                "import_tariff": f"{item['import_tariff']}%",
+                "vat_rate": f"{item['vat_rate']}%",
+                "comprehensive_rate": f"{comprehensive:.1f}%"
+            }
+        })
+    return results
+
+
 @app.post("/api/classify")
 def classify(request: ClassifyRequest):
-    """商品归类接口：输入商品描述，返回HS Code推荐"""
+    """商品归类接口（默认本地搜索，稳定可靠）：输入商品描述，返回HS Code候选"""
     if not request.description.strip():
         raise HTTPException(status_code=400, detail="商品描述不能为空")
-    
-    try:
-        result = run_classifier(request.description)
-        return result
-    except Exception as e:
-        # LLM 调用失败时的降级方案：中文模糊搜索（保证小程序基本可用）
-        items = fuzzy_search(request.description, limit=5)
-        results = []
-        for idx, item in enumerate(items[:3]):
-            conf = round(0.85 - idx * 0.1, 2)  # 第一名0.85，第二名0.75，第三名0.65
-            name = _clean(item.get("name", ""))
-            desc = _clean(item.get("description", ""))
-            results.append({
-                "hs_code": item["hs_code"],
-                "name": name,
-                "confidence": conf,
-                "reason": f"税则数据库匹配：{desc or name}",
-                "tax": {
-                    "import_tariff": f"{item['import_tariff']}%",
-                    "vat_rate": f"{item['vat_rate']}%",
-                    "comprehensive_rate": f"{((1+item['import_tariff']/100)*(1+item['vat_rate']/100)-1)*100:.1f}%"
-                }
-            })
+
+    items = fuzzy_search(request.description, limit=8)
+    results = _format_search_results(items, request.description)
+
+    if results:
         return {
-            "status": "fallback",
+            "status": "success",
+            "mode": "search",
             "recommendations": results,
-            "disclaimer": "智能归类暂不可用，当前为税则数据库关键词匹配结果，仅供参考"
-        } if results else {
-            "status": "service_unavailable",
+            "disclaimer": "本结果基于税则数据库关键词匹配，仅供参考，实际归类以海关核定为准。可点击下方'AI智能归类'获取更精准推荐。"
+        }
+    else:
+        return {
+            "status": "not_found",
+            "mode": "search",
             "recommendations": [],
-            "disclaimer": "智能归类服务暂时不可用，且未在税则数据库中找到匹配结果。您可以尝试更通用的关键词，或通过下方方式反馈给开发者。",
+            "disclaimer": "未在税则数据库中找到匹配商品，建议尝试更通用的关键词，或使用'AI智能归类'功能。",
             "feedback": {
                 "email": "hq15012670635@163.com",
-                "message": "请将您查询的商品名称发送到上述邮箱，我们会尽快补充数据并修复服务。"
+                "message": "请将您查询的商品名称发送到上述邮箱，我们会尽快补充数据。"
             }
+        }
+
+
+@app.post("/api/classify/ai")
+def classify_ai(request: ClassifyRequest):
+    """AI智能归类接口（可选增强）：LLM + 工具调用，返回更精准的多候选结果"""
+    if not request.description.strip():
+        raise HTTPException(status_code=400, detail="商品描述不能为空")
+
+    try:
+        result = run_classifier(request.description)
+        result["mode"] = "ai"
+        if "status" not in result:
+            result["status"] = "success"
+        return result
+    except Exception as e:
+        # AI失败时返回本地搜索结果作为兜底
+        print(f"[classify_ai] AI失败，降级本地搜索: {e}", flush=True)
+        items = fuzzy_search(request.description, limit=8)
+        results = _format_search_results(items, request.description)
+        return {
+            "status": "ai_unavailable" if results else "not_found",
+            "mode": "ai_fallback",
+            "recommendations": results,
+            "disclaimer": "AI智能归类暂时不可用，以下为税则数据库匹配结果，仅供参考。"
         }
 
 
