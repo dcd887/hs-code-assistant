@@ -66,15 +66,100 @@ def _clean(text: str) -> str:
     return re.sub(r'[\s\d.]+$', '', text).strip()
 
 
+# 口语词 → 税则专业词/相关词 同义词映射
+SYNONYMS = {
+    "口红": ["唇用化妆品", "唇", "化妆品"],
+    "唇膏": ["唇用化妆品", "唇", "化妆品"],
+    "唇彩": ["唇用化妆品", "唇", "化妆品"],
+    "眼影": ["眼用化妆品", "化妆品"],
+    "睫毛膏": ["眼用化妆品", "化妆品"],
+    "粉底": ["化妆品", "粉"],
+    "防晒霜": ["化妆品", "护肤"],
+    "面膜": ["化妆品", "护肤"],
+    "t恤": ["针织衬衫", "棉制", "T恤衫"],
+    "t血": ["针织衬衫", "棉制"],
+    "短袖": ["针织衬衫", "棉制"],
+    "衬衫": ["针织衬衫", "棉制"],
+    "裤子": ["裤子", "长裤", "牛仔裤"],
+    "牛仔裤": ["裤子", "牛仔裤"],
+    "裙子": ["连衣裙", "裙子"],
+    "连衣裙": ["连衣裙"],
+    "外套": ["夹克", "上衣", "外套"],
+    "羽绒服": ["羽绒服", "夹克"],
+    "鞋子": ["鞋靴", "鞋"],
+    "运动鞋": ["鞋靴", "运动鞋"],
+    "高跟鞋": ["鞋靴"],
+    "包包": ["包", "手提包", "背包"],
+    "手提包": ["包", "手提包"],
+    "背包": ["包", "背包"],
+    "钱包": ["钱包", "包"],
+    "水杯": ["杯", "不锈钢", "瓷器"],
+    "杯子": ["杯", "不锈钢", "瓷器"],
+    "保温杯": ["杯", "不锈钢"],
+    "手机": ["电话机", "移动电话", "智能手机"],
+    "手机壳": ["电话机", "保护壳"],
+    "充电器": ["充电器", "电源"],
+    "数据线": ["电缆", "电线"],
+    "耳机": ["耳机", "耳塞"],
+    "蓝牙耳机": ["耳机", "耳塞"],
+    "电脑": ["自动数据处理设备", "便携式"],
+    "笔记本电脑": ["便携式自动数据处理设备"],
+    "平板": ["平板电脑", "自动数据处理设备"],
+    "键盘": ["键盘", "输入设备"],
+    "鼠标": ["鼠标", "输入设备"],
+    "手表": ["手表", "钟表"],
+    "智能手表": ["手表", "钟表"],
+    "玩具": ["玩具"],
+    "乐高": ["玩具", "积木"],
+    "书": ["书", "印刷品"],
+    "书籍": ["书", "印刷品"],
+    "奶粉": ["奶粉", "乳粉"],
+    "咖啡": ["咖啡"],
+    "茶叶": ["茶"],
+    "红酒": ["葡萄酒", "酒"],
+    "啤酒": ["啤酒", "酒"],
+    "椅子": ["坐具", "椅子"],
+    "办公椅": ["坐具", "椅子"],
+    "桌子": ["桌子", "办公"],
+    "书桌": ["桌子", "办公"],
+    "灯": ["灯具", "照明"],
+    "台灯": ["灯具", "照明"],
+    "电池": ["电池"],
+    "充电宝": ["电池", "电源"],
+    "雨伞": ["雨伞", "伞"],
+    "眼镜": ["眼镜"],
+    "太阳镜": ["眼镜", "太阳镜"],
+    "戒指": ["首饰", "戒指"],
+    "项链": ["首饰", "项链"],
+    "化妆品": ["化妆品"],
+    "护肤品": ["化妆品", "护肤"],
+    "零食": ["食品", "零食"],
+    "巧克力": ["巧克力", "食品"],
+    "饼干": ["饼干", "食品"],
+    "坚果": ["坚果", "食品"],
+}
+
+
+def _expand_keyword(kw: str) -> list:
+    """扩展关键词：原词 + 同义词，去重保序"""
+    expanded = [kw]
+    for key, syns in SYNONYMS.items():
+        if key in kw or kw in key:
+            for s in syns:
+                if s not in expanded:
+                    expanded.append(s)
+    return expanded
+
+
 def fuzzy_search(keyword: str, limit: int = 10) -> list:
-    """中文模糊搜索：精确子串匹配优先，连续词匹配次之，单字匹配兜底，按相关度排序。
+    """中文模糊搜索：精确子串匹配优先，同义词扩展匹配，连续词匹配次之，单字匹配兜底，按相关度排序。
     AI 失效时作为降级搜索，保证小程序基本可用。"""
     kw = keyword.lower().strip()
     if not kw:
         return []
 
-    # 提取连续2字词（用于加权匹配）
-    bigrams = [kw[i:i + 2] for i in range(len(kw) - 1) if " " not in kw[i:i + 2]]
+    # 同义词扩展：同时用原词和同义词搜索
+    keywords = _expand_keyword(kw)
 
     scored = []
     for item in HS_CODES:
@@ -85,32 +170,45 @@ def fuzzy_search(keyword: str, limit: int = 10) -> list:
         if not text.strip():
             continue
 
-        # 1. 精确子串匹配（最高分）
-        if kw in text:
-            score = 100.0 - text.index(kw) * 0.05
-        else:
-            # 2. 连续2字词匹配（主要得分来源）
-            matched_bigrams = [b for b in bigrams if b in text]
-            if matched_bigrams:
-                score = 30.0 + len(matched_bigrams) * 15.0
-                # 连续3字词额外加分
-                for i in range(len(kw) - 2):
-                    trigram = kw[i:i + 3]
-                    if " " not in trigram and trigram in text:
-                        score += 10.0
-            else:
-                # 3. 单字匹配（兜底，要求匹配率高才返回）
-                chars = [c for c in kw if not c.isspace()]
-                if not chars:
-                    continue
-                unique_chars = set(chars)
-                matched = sum(1 for c in unique_chars if c in text)
-                ratio = matched / len(unique_chars)
-                if ratio < 0.6:  # 匹配率低于60%直接跳过，避免"口红"匹配到鱼
-                    continue
-                score = ratio * 20.0
+        best_score = 0.0
+        for search_kw in keywords:
+            # 提取连续2字词
+            bigrams = [search_kw[i:i + 2] for i in range(len(search_kw) - 1) if " " not in search_kw[i:i + 2]]
 
-        scored.append((score, item))
+            # 1. 精确子串匹配（最高分）
+            if search_kw in text:
+                # 同义词精确匹配比原词精确匹配略低，但仍远高于其他
+                base = 100.0 if search_kw == kw else 85.0
+                score = base - text.index(search_kw) * 0.05
+            else:
+                # 2. 连续2字词匹配
+                matched_bigrams = [b for b in bigrams if b in text]
+                if matched_bigrams:
+                    base = 30.0 if search_kw == kw else 22.0
+                    score = base + len(matched_bigrams) * 15.0
+                    for i in range(len(search_kw) - 2):
+                        trigram = search_kw[i:i + 3]
+                        if " " not in trigram and trigram in text:
+                            score += 10.0
+                else:
+                    # 3. 单字匹配（兜底，大幅降权，要求匹配率高）
+                    chars = [c for c in search_kw if not c.isspace()]
+                    if not chars:
+                        continue
+                    unique_chars = set(chars)
+                    matched = sum(1 for c in unique_chars if c in text)
+                    ratio = matched / len(unique_chars)
+                    if ratio < 0.7:  # 提高到70%，过滤更多噪音
+                        continue
+                    # 单字匹配大幅降权，同义词的单字匹配更低
+                    base = 8.0 if search_kw == kw else 3.0
+                    score = ratio * base
+
+            if score > best_score:
+                best_score = score
+
+        if best_score > 0:
+            scored.append((best_score, item))
 
     scored.sort(key=lambda x: x[0], reverse=True)
     return [item for _, item in scored[:limit]]
