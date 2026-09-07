@@ -309,7 +309,7 @@ def _create_llm(model_name: str):
         temperature=0.1,
         api_key=LLM_CONFIG["api_key"],
         base_url=LLM_CONFIG["base_url"],
-        timeout=15,
+        timeout=6,
         max_retries=0,
     )
 
@@ -324,8 +324,9 @@ def run_classifier(description: str) -> dict:
     ]
 
     last_error = None
-    # 遍历模型列表，每个模型最多尝试一次
-    for attempt in range(len(FREE_MODELS)):
+    # 最多尝试2个模型（CallContainer上限15秒，每个模型6秒，总12秒+网络）
+    max_attempts = min(2, len(FREE_MODELS))
+    for attempt in range(max_attempts):
         model_name = FREE_MODELS[(_model_index + attempt) % len(FREE_MODELS)]
         print(f"[classify] 尝试模型: {model_name} (第{attempt+1}次)", flush=True)
         try:
