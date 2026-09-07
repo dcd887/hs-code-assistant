@@ -1,0 +1,20 @@
+# 构建镜像时排除，减小体积、避免密钥泄漏
+**/.venv/
+**/__pycache__/
+*.pyc
+
+# 密钥通过云托管环境变量注入，绝不打进镜像
+backend/.env
+**/.env
+
+# 运行时只需要 hs_codes_full.json，排除大文件与文档
+data/*.pdf
+data/*.md
+
+# 前端与其他非后端内容不进后端镜像
+miniprogram/
+assets/
+mcp/
+.git/
+*.md
+tests/
