@@ -57,6 +57,56 @@ if not os.path.exists(HS_DATA_FILE):
 with open(HS_DATA_FILE, "r", encoding="utf-8") as f:
     HS_CODES = json.load(f)
 
+# 品目描述补全：HS编码前4位 → 品目名称（解决数据中子目描述过于简短如"其他""棉制"的问题）
+HS4_DESCRIPTIONS = {
+    "0402": "乳品，浓缩、加糖或加其他甜物质",
+    "0901": "咖啡，不论是否焙炒或脱咖啡因；咖啡荚及咖啡豆皮",
+    "2203": "啤酒",
+    "2204": "葡萄酒，包括加酒精的葡萄酒",
+    "3304": "美容品或化妆品及护肤品",
+    "4202": "衣箱、手提包及类似容器",
+    "6105": "男式衬衫，针织或钩编",
+    "6106": "女式衬衫，针织或钩编",
+    "6109": "T恤衫、汗衫及其他背心，针织或钩编",
+    "6110": "套头衫、开襟衫及类似品，针织或钩编",
+    "6201": "男式大衣、短大衣，非针织",
+    "6202": "女式大衣、短大衣，非针织",
+    "6203": "男式西服套装，非针织",
+    "6204": "女式西服套装，非针织",
+    "6205": "男式衬衫，非针织",
+    "6206": "女式衬衫，非针织",
+    "6401": "防水鞋靴",
+    "6402": "橡胶或塑料制鞋靴",
+    "6403": "皮革制鞋靴",
+    "6404": "纺织材料制鞋靴",
+    "6601": "雨伞、阳伞",
+    "6912": "陶瓷餐具",
+    "7013": "玻璃器皿，供餐桌、厨房或办公室用",
+    "7117": "仿首饰",
+    "7323": "钢铁制餐桌、厨房或其他家用器具",
+    "8211": "有刃口的刀",
+    "8471": "自动数据处理设备及其部件",
+    "8509": "家用电动器具",
+    "8516": "电热器具",
+    "8517": "电话机，包括蜂窝网络或其他无线网络电话机",
+    "8518": "传声器、扬声器、耳机、音频放大器",
+    "8525": "视频拍摄或录制设备",
+    "8527": "收音机",
+    "8528": "电视机",
+    "9004": "眼镜",
+    "9101": "手表，电动的",
+    "9102": "手表，非电动的",
+    "9401": "坐具（包括能作床用的两用椅）",
+    "9403": "其他家具",
+    "9503": "玩具，包括娱乐用品",
+    "9608": "圆珠笔、铅笔",
+}
+
+def _get_hs4_desc(hs_code):
+    """获取HS编码前4位的品目描述"""
+    hs4 = hs_code.split(".")[0][:4] if "." in hs_code else hs_code[:4]
+    return HS4_DESCRIPTIONS.get(hs4, "")
+
 
 def _clean(text: str) -> str:
     """清理字段中的解析噪音（如尾部的 ' 0'、' 8'、' 6.5' 等税率残留）"""
@@ -169,7 +219,8 @@ def fuzzy_search(keyword: str, limit: int = 10) -> list:
         name = _clean(item.get("name", ""))
         desc = _clean(item.get("description", ""))
         cat = item.get("category", "")
-        text = f"{name} {desc} {cat}".lower()
+        hs4 = _get_hs4_desc(item.get("hs_code", ""))
+        text = f"{name} {desc} {cat} {hs4}".lower()
         if not text.strip():
             continue
 
@@ -229,9 +280,12 @@ def search_hs_code(keyword: str, category: str = "") -> str:
         return json.dumps({"status": "not_found", "message": f"未找到与'{keyword}'相关的HS Code"}, ensure_ascii=False)
     results = []
     for item in items[:5]:
+        base_name = _clean(item.get("name", ""))
+        hs4 = _get_hs4_desc(item.get("hs_code", ""))
+        display_name = f"{base_name}（{hs4}）" if hs4 and len(base_name) <= 4 else base_name
         results.append({
             "hs_code": item["hs_code"],
-            "name": _clean(item.get("name", "")),
+            "name": display_name,
             "category": item.get("category", ""),
             "description": _clean(item.get("description", "")),
             "import_tariff": item["import_tariff"],
