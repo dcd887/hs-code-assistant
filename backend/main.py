@@ -309,6 +309,8 @@ def _create_llm(model_name: str):
         temperature=0.1,
         api_key=LLM_CONFIG["api_key"],
         base_url=LLM_CONFIG["base_url"],
+        timeout=15,
+        max_retries=0,
     )
 
 
@@ -325,6 +327,7 @@ def run_classifier(description: str) -> dict:
     # 遍历模型列表，每个模型最多尝试一次
     for attempt in range(len(FREE_MODELS)):
         model_name = FREE_MODELS[(_model_index + attempt) % len(FREE_MODELS)]
+        print(f"[classify] 尝试模型: {model_name} (第{attempt+1}次)", flush=True)
         try:
             llm = _create_llm(model_name)
             llm_with_tools = llm.bind_tools(tools)
@@ -339,8 +342,10 @@ def run_classifier(description: str) -> dict:
                         result = json.loads(response.content)
                         # 成功，记录当前模型
                         _model_index = (_model_index + attempt) % len(FREE_MODELS)
+                        print(f"[classify] 模型 {model_name} 成功返回 {len(result.get('recommendations',[]))} 条结果", flush=True)
                         return result
                     except json.JSONDecodeError:
+                        print(f"[classify] 模型 {model_name} 返回非JSON: {response.content[:100]}", flush=True)
                         return {"status": "parse_error", "raw_output": response.content}
 
                 for tool_call in response.tool_calls:
@@ -368,10 +373,12 @@ def run_classifier(description: str) -> dict:
 
         except Exception as e:
             last_error = e
+            print(f"[classify] 模型 {model_name} 调用失败: {type(e).__name__}: {str(e)[:200]}", flush=True)
             # 模型调用失败（额度用完/429/网络错误），切换下一个模型
             continue
 
     # 所有模型都失败
+    print(f"[classify] 所有模型均失败，最后错误: {last_error}", flush=True)
     raise RuntimeError(f"所有模型均调用失败，最后错误: {last_error}")
 
 
