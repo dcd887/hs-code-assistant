@@ -6,7 +6,7 @@ App({
     // true  = 微信云托管（走 wx.cloud.callContainer，上线用，免域名备案）
     useCloud: true,
     // 云托管环境ID：开通云开发/云托管后，在「云开发控制台 → 设置」复制替换
-    cloudEnv: 'cloud1-d2gk927s86228dbfa',
+    cloudEnv: 'prodcloud1-d2gk927s8-d7a04fbbe44',
     // 云托管服务名（在云托管创建的服务名，需与控制台一致）
     cloudService: 'hs-code-api',
     // 本地调试地址（useCloud=false 时生效）

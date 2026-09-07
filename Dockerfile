@@ -4,7 +4,7 @@ WORKDIR /app
 
 # 安装依赖
 COPY backend/requirements.txt ./backend/
-RUN pip install --no-cache-dir -r backend/requirements.txt -i https://mirrors.ustc.edu.cn/pypi/simple/
+RUN pip install --no-cache-dir --timeout 120 -r backend/requirements.txt -i https://mirrors.cloud.tencent.com/pypi/simple/
 
 # 复制代码和数据（保持与本地一致的目录结构）
 COPY backend/main.py ./backend/
