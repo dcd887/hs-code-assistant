@@ -10,3 +10,7 @@ data/2026进出口税则.pdf
 hs-code-api-deploy.zip
 backend/*.bak_*
 
+
+*.bak_*
+*.bak
+
