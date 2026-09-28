@@ -16,8 +16,8 @@
   <block wx:if="{{!loading && recommendations.length > 0}}">
     <view class="list-header">
       <view class="result-title">推荐结果（按匹配度排序）</view>
-      <view class="mode-tag {{mode === 'ai' ? 'mode-ai' : 'mode-search'}}">
-        {{mode === 'ai' ? 'AI智能归类' : mode === 'ai_fallback' ? '数据库匹配' : '数据库匹配'}}
+      <view class="mode-tag {{mode === 'preset' ? 'mode-preset' : 'mode-search'}}">
+        {{mode === 'preset' ? '预置归类' : '数据库匹配'}}
       </view>
     </view>
 
@@ -30,6 +30,7 @@
       </view>
       <view class="result-name">{{item.name}}</view>
       <view class="result-reason">{{item.reason}}</view>
+      <view class="result-basis" wx:if="{{item.basis}}">{{item.basis}}</view>
       <view class="result-tags">
         <view class="tag tag-tariff">关税 {{item.tax.import_tariff}}</view>
         <view class="tag tag-vat">增值税 {{item.tax.vat_rate}}</view>
@@ -37,13 +38,6 @@
       </view>
     </view>
 
-    <!-- AI智能归类按钮 -->
-    <view class="ai-section" wx:if="{{mode !== 'ai'}}">
-      <button class="btn-ai" bindtap="aiClassify" loading="{{aiLoading}}" disabled="{{aiLoading}}">
-        {{aiLoading ? 'AI分析中...' : '🤖 AI智能归类（更精准）'}}
-      </button>
-      <view class="ai-tip">AI将结合商品描述和税则规则给出更精准的多候选推荐</view>
-    </view>
   </block>
 
   <!-- 未找到结果 -->

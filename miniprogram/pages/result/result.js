@@ -7,8 +7,7 @@ Page({
     loading: true,
     recommendations: [],
     disclaimer: '本结果仅供参考，实际归类以海关核定为准',
-    mode: 'search', // search / ai / ai_fallback
-    aiLoading: false,
+    mode: 'search', // search / preset
     notFound: false,
     feedbackEmail: ''
   },
@@ -17,6 +16,10 @@ Page({
     const description = decodeURIComponent(options.description || '')
     this.setData({ description })
     this.search(description)
+    wx.showShareMenu({
+      withShareTicket: true,
+      menus: ['shareAppMessage', 'shareTimeline']
+    })
   },
 
   // 默认本地搜索（稳定）
@@ -56,39 +59,6 @@ Page({
     })
   },
 
-  // AI智能归类（可选增强）
-  aiClassify() {
-    this.setData({ aiLoading: true })
-    app.request({
-      path: '/api/classify/ai',
-      method: 'POST',
-      data: { description: this.data.description },
-      success: (res) => {
-        if (res.statusCode === 200 && res.data) {
-          const recs = res.data.recommendations || []
-          this.setData({
-            recommendations: recs,
-            disclaimer: res.data.disclaimer || this.data.disclaimer,
-            mode: res.data.mode || 'ai',
-            notFound: res.data.status === 'not_found' && recs.length === 0,
-            feedbackEmail: (res.data.feedback && res.data.feedback.email) || ''
-          })
-          if (recs.length > 0) {
-            wx.showToast({ title: 'AI归类完成', icon: 'success' })
-          } else if (res.data.status === 'ai_unavailable') {
-            wx.showToast({ title: 'AI暂不可用，已显示数据库结果', icon: 'none' })
-          }
-        }
-      },
-      fail: () => {
-        wx.showToast({ title: 'AI服务请求失败', icon: 'none' })
-      },
-      complete: () => {
-        this.setData({ aiLoading: false })
-      }
-    })
-  },
-
   goBack() {
     wx.navigateBack()
   },
@@ -116,5 +86,16 @@ Page({
   retry() {
     this.setData({ loading: true, recommendations: [], notFound: false })
     this.search(this.data.description)
+  },
+  onShareAppMessage() {
+    return {
+      title: `税则通 · ${this.data.description}的归类结果`,
+      path: '/pages/index/index'
+    }
+  },
+  onShareTimeline() {
+    return {
+      title: '税则通 · HS编码智能归类查询'
+    }
   }
 })

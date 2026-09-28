@@ -9,6 +9,10 @@ Page({
   onShow() {
     const history = wx.getStorageSync('searchHistory') || []
     this.setData({ history })
+    wx.showShareMenu({
+      withShareTicket: true,
+      menus: ['shareAppMessage', 'shareTimeline']
+    })
   },
 
   onItemTap(e) {
@@ -39,5 +43,17 @@ Page({
         wx.navigateBack()
       }
     })
+  },
+
+  onShareAppMessage() {
+    return {
+      title: '税则通 · HS编码智能归类查询',
+      path: '/pages/index/index'
+    }
+  },
+  onShareTimeline() {
+    return {
+      title: '税则通 · HS编码智能归类查询'
+    }
   }
 })

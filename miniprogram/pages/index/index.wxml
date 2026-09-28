@@ -43,6 +43,18 @@
     </view>
   </view>
 
+  <!-- 功能入口 -->
+  <view class="entry-row">
+    <view class="entry" bindtap="goHistory">
+      <view class="entry-t">查询历史</view>
+      <view class="entry-d">本地保存</view>
+    </view>
+    <view class="entry" bindtap="goAbout">
+      <view class="entry-t">关于</view>
+      <view class="entry-d">v1.0.0</view>
+    </view>
+  </view>
+
   <!-- 底部说明 -->
   <view class="footer">
     <text>本工具仅供参考，实际归类以海关核定为准</text>

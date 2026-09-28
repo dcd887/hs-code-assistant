@@ -12,6 +12,10 @@ Page({
   onShow() {
     const history = wx.getStorageSync('searchHistory') || []
     this.setData({ recentHistory: history.slice(0, 5) })
+    wx.showShareMenu({
+      withShareTicket: true,
+      menus: ['shareAppMessage', 'shareTimeline']
+    })
   },
 
   onInput(e) {
@@ -43,5 +47,18 @@ Page({
         this.setData({ loading: false, description: '' })
       }
     })
+  },
+  goAbout() { wx.switchTab({ url: '/pages/about/about' }) },
+  goHistory() { wx.switchTab({ url: '/pages/history/history' }) },
+  onShareAppMessage() {
+    return {
+      title: '税则通 · HS编码智能归类查询',
+      path: '/pages/index/index'
+    }
+  },
+  onShareTimeline() {
+    return {
+      title: '税则通 · HS编码智能归类查询'
+    }
   }
 })

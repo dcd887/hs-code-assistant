@@ -2,7 +2,8 @@
   "pages": [
     "pages/index/index",
     "pages/result/result",
-    "pages/history/history"
+    "pages/history/history",
+    "pages/about/about"
   ],
   "window": {
     "backgroundTextStyle": "light",
@@ -12,10 +13,26 @@
     "backgroundColor": "#F4F3EE"
   },
   "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
   "sitemapLocation": "sitemap.json",
-  "permission": {
-    "scope.userLocation": {
-      "desc": "用于定位附近报关行"
-    }
+  "tabBar": {
+    "color": "#8A8F99",
+    "selectedColor": "#1A1B1C",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/history/history",
+        "text": "历史"
+      },
+      {
+        "pagePath": "pages/about/about",
+        "text": "关于"
+      }
+    ]
   }
 }

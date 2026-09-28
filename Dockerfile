@@ -3,17 +3,14 @@ FROM python:3.11-slim
 WORKDIR /app
 
 # Install dependencies
-COPY backend/requirements.txt ./backend/
-RUN pip install --no-cache-dir --timeout 120 -r backend/requirements.txt -i https://mirrors.cloud.tencent.com/pypi/simple/
+COPY requirements.txt .
+RUN pip install --no-cache-dir --timeout 120 -r requirements.txt -i https://mirrors.cloud.tencent.com/pypi/simple/
 
-# Copy code and data
-COPY backend/main.py ./backend/
-COPY data/ ./data/
+# Copy code
+COPY main.py .
 
-WORKDIR /app/backend
-
-ENV HOST=0.0.0.0
-ENV PORT=8000
+# Copy data files
+COPY hs_codes.json hs_codes_full.json hs4_descriptions.json ./data/
 
 EXPOSE 8000
 

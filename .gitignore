@@ -6,3 +6,7 @@ node_modules/
 miniprogram_npm/
 *.log
 data/2026进出口税则.pdf
+
+hs-code-api-deploy.zip
+backend/*.bak_*
+

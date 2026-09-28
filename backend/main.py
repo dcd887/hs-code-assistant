@@ -13,6 +13,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.tools import tool
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_openai import ChatOpenAI
+from cache import get_exact, get_semantic, put as cache_put, get_stats as cache_stats
 
 # 加载 .env
 load_dotenv()
@@ -50,7 +51,7 @@ app.add_middleware(
 )
 
 # 加载 HS Code 数据（完整8972条2026税则）
-DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
+DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 HS_DATA_FILE = os.path.join(DATA_DIR, "hs_codes_full.json")
 if not os.path.exists(HS_DATA_FILE):
     HS_DATA_FILE = os.path.join(DATA_DIR, "hs_codes.json")
@@ -83,7 +84,6 @@ def _clean(text: str) -> str:
 SYNONYMS = {
     "口红": ["唇用化妆品", "唇", "化妆品", "3304.1000"],
     "唇膏": ["唇用化妆品", "唇", "化妆品", "3304.1000"],
-    "唇膏": ["唇用化妆品", "唇", "化妆品"],
     "唇彩": ["唇用化妆品", "唇", "化妆品"],
     "眼影": ["眼用化妆品", "化妆品"],
     "睫毛膏": ["眼用化妆品", "化妆品"],
@@ -109,15 +109,11 @@ SYNONYMS = {
     "手提包": ["包", "手提包"],
     "背包": ["包", "背包"],
     "钱包": ["钱包", "包"],
-    "水杯": ["杯", "不锈钢", "瓷器"],
-    "杯子": ["杯", "不锈钢", "瓷器"],
-    "保温杯": ["杯", "不锈钢"],
     "手机": ["电话机", "移动电话", "智能手机", "8517.1300"],
     "智能手机": ["电话机", "移动电话", "智能手机", "8517.1300"],
     "手机壳": ["电话机", "保护壳"],
     "充电器": ["充电器", "电源"],
     "数据线": ["电缆", "电线"],
-    "耳机": ["耳机", "耳塞"],
     "蓝牙耳机": ["耳机", "耳塞", "8518.3000"],
     "耳机": ["耳机", "耳塞", "8518.3000"],
     "电脑": ["自动数据处理设备", "便携式", "微型机", "8471"],
@@ -127,14 +123,17 @@ SYNONYMS = {
     "平板电脑": ["平板电脑", "便携式", "自动数据处理设备", "8471.3010"],
     "键盘": ["键盘", "输入设备"],
     "鼠标": ["鼠标", "输入设备"],
-    "手表": ["手表", "钟表"],
-    "智能手表": ["手表", "钟表"],
+    "手表": ["手表", "钟表", "9102"],
+    "智能手表": ["手表", "钟表", "9102"],
     "玩具": ["玩具"],
     "乐高": ["玩具", "积木"],
     "书": ["书", "印刷品"],
     "书籍": ["书", "印刷品"],
     "奶粉": ["奶粉", "乳粉", "0402"],
-    "咖啡": ["咖啡", "0901"],
+    "咖啡": ["咖啡", "0901.2100", "0901", "焙炒咖啡"],
+    "咖啡豆": ["咖啡", "0901.2100", "0901"],
+    "生咖啡豆": ["未焙炒咖啡", "0901.1100", "0901"],
+    "速溶咖啡": ["咖啡精汁", "2101.1100", "2101"],
     "茶叶": ["茶", "0902"],
     "红酒": ["葡萄酒", "2204"],
     "葡萄酒": ["葡萄酒", "2204"],
@@ -148,8 +147,8 @@ SYNONYMS = {
     "灯": ["灯具", "照明", "9405"],
     "台灯": ["灯具", "照明", "9405"],
     "电池": ["电池", "8507"],
-    "充电宝": ["锂离子电池", "8507", "蓄电池"],
-    "移动电源": ["锂离子电池", "8507", "蓄电池"],
+    "充电宝": ["锂离子电池", "8507.6000", "蓄电池", "移动电源"],
+    "移动电源": ["锂离子电池", "8507.6000", "蓄电池"],
     "雨伞": ["雨伞", "伞", "6601"],
     "眼镜": ["眼镜", "9004"],
     "太阳镜": ["眼镜", "太阳镜", "9004"],
@@ -157,24 +156,219 @@ SYNONYMS = {
     "项链": ["首饰", "项链", "7117"],
     "化妆品": ["化妆品", "3304"],
     "护肤品": ["化妆品", "护肤", "3304"],
-    "水杯": ["钢铁制餐桌", "7323", "陶瓷餐具", "6912"],
-    "杯子": ["钢铁制餐桌", "7323", "陶瓷餐具", "6912"],
-    "保温杯": ["不锈钢", "7323", "杯"],
+    "水杯": ["杯", "餐具", "3924", "6912", "7323"],
+    "杯子": ["杯", "餐具", "3924", "6912", "7323"],
+    "保温杯": ["杯", "7323", "3924"],
+    "锅": ["厨房器具", "炊具", "7323"],
+    "不锈钢锅": ["厨房器具", "炊具", "7323.9300"],
+    "不粘锅": ["厨房器具", "炊具", "7323"],
     "充电器": ["充电器", "电源", "8504"],
     "数据线": ["电缆", "电线", "8544"],
     "零食": ["食品", "零食"],
-    "巧克力": ["巧克力", "食品"],
+    "巧克力": ["巧克力", "食品", "1806"],
     "饼干": ["饼干", "食品"],
     "坚果": ["坚果", "食品"],
 }
 
+# P1-1: 常见商品预置表——高频商品直接返回正确税号，不走模糊匹配
+# 格式：关键词(小写) -> {hs_code, name, confidence, reason, basis, import_tariff, vat_rate, consumption_tax}
+PRESET_CODES = {
+    "笔记本电脑": {
+        "hs_code": "8471.3090", "name": "其他便携式自动数据处理设备",
+        "confidence": 0.95, "reason": "便携式自动数据处理设备，重量≤10kg，带键盘和显示器",
+        "basis": "依据：8471.30条文——便携式自动数据处理设备（重量≤10kg，至少有键盘和显示器）",
+        "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0
+    },
+    "手提电脑": {
+        "hs_code": "8471.3090", "name": "其他便携式自动数据处理设备",
+        "confidence": 0.95, "reason": "便携式自动数据处理设备，重量≤10kg，带键盘和显示器",
+        "basis": "依据：8471.30条文——便携式自动数据处理设备（重量≤10kg，至少有键盘和显示器）",
+        "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0
+    },
+    "平板电脑": {
+        "hs_code": "8471.3010", "name": "平板电脑",
+        "confidence": 0.92, "reason": "便携式自动数据处理设备，无物理键盘，以触摸屏为主要输入",
+        "basis": "依据：8471.30条文——便携式自动数据处理设备，子目3010为平板电脑",
+        "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0
+    },
+    "平板": {
+        "hs_code": "8471.3010", "name": "平板电脑",
+        "confidence": 0.85, "reason": "通常指平板电脑，便携式自动数据处理设备",
+        "basis": "依据：8471.30条文——便携式自动数据处理设备，子目3010为平板电脑",
+        "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0
+    },
+    "手机": {
+        "hs_code": "8517.1300", "name": "移动电话",
+        "confidence": 0.95, "reason": "蜂窝网络或其他无线网络的移动电话",
+        "basis": "依据：8517.13条文——移动电话，包括智能手机",
+        "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0
+    },
+    "智能手机": {
+        "hs_code": "8517.1300", "name": "移动电话",
+        "confidence": 0.95, "reason": "蜂窝网络或其他无线网络的移动电话，具备智能操作系统",
+        "basis": "依据：8517.13条文——移动电话，包括智能手机",
+        "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0
+    },
+    "保温杯": {
+        "hs_code": "9617.0090", "name": "其他真空保温容器",
+        "confidence": 0.90, "reason": "不锈钢真空保温容器，用于盛装饮品",
+        "basis": "依据：9617.00条文——真空保温容器及零件，子目0090为其他",
+        "import_tariff": 8, "vat_rate": 13, "consumption_tax": 0
+    },
+    "不锈钢保温杯": {
+        "hs_code": "9617.0090", "name": "其他真空保温容器",
+        "confidence": 0.92, "reason": "不锈钢材质真空保温容器",
+        "basis": "依据：9617.00条文——真空保温容器及零件，子目0090为其他",
+        "import_tariff": 8, "vat_rate": 13, "consumption_tax": 0
+    },
+    "口红": {
+        "hs_code": "3304.1000", "name": "唇用化妆品",
+        "confidence": 0.95, "reason": "唇用化妆品，含唇膏、唇彩等",
+        "basis": "依据：3304.10条文——唇用化妆品",
+        "import_tariff": 5, "vat_rate": 13, "consumption_tax": 15
+    },
+    "唇膏": {
+        "hs_code": "3304.1000", "name": "唇用化妆品",
+        "confidence": 0.95, "reason": "唇用化妆品",
+        "basis": "依据：3304.10条文——唇用化妆品",
+        "import_tariff": 5, "vat_rate": 13, "consumption_tax": 15
+    },
+    "蓝牙耳机": {
+        "hs_code": "8518.3000", "name": "耳机耳塞机",
+        "confidence": 0.90, "reason": "蓝牙无线耳机，属于耳机耳塞机",
+        "basis": "依据：8518.30条文——耳机、耳塞机，不论是否装有传声器",
+        "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0
+    },
+    "耳机": {
+        "hs_code": "8518.3000", "name": "耳机耳塞机",
+        "confidence": 0.88, "reason": "耳机、耳塞机，不论有线无线",
+        "basis": "依据：8518.30条文——耳机、耳塞机，不论是否装有传声器",
+        "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0
+    },
+    "充电宝": {
+        "hs_code": "8507.6000", "name": "锂离子蓄电池",
+        "confidence": 0.90, "reason": "移动电源，核心为锂离子蓄电池",
+        "basis": "依据：8507.60条文——锂离子蓄电池",
+        "import_tariff": 8, "vat_rate": 13, "consumption_tax": 0
+    },
+    "移动电源": {
+        "hs_code": "8507.6000", "name": "锂离子蓄电池",
+        "confidence": 0.90, "reason": "移动电源，核心为锂离子蓄电池",
+        "basis": "依据：8507.60条文——锂离子蓄电池",
+        "import_tariff": 8, "vat_rate": 13, "consumption_tax": 0
+    },
+    "咖啡": {
+        "hs_code": "0901.2100", "name": "已焙炒咖啡，未浸除咖啡碱",
+        "confidence": 0.85, "reason": "通常指已焙炒咖啡，未脱咖啡因",
+        "basis": "依据：0901.21条文——已焙炒咖啡，未浸除咖啡碱",
+        "import_tariff": 8, "vat_rate": 13, "consumption_tax": 0
+    },
+    "咖啡豆": {
+        "hs_code": "0901.2100", "name": "已焙炒咖啡，未浸除咖啡碱",
+        "confidence": 0.88, "reason": "已焙炒咖啡豆，未脱咖啡因",
+        "basis": "依据：0901.21条文——已焙炒咖啡，未浸除咖啡碱",
+        "import_tariff": 8, "vat_rate": 13, "consumption_tax": 0
+    },
+    "速溶咖啡": {
+        "hs_code": "2101.1100", "name": "咖啡浓缩精汁及以其为基本成分的制品",
+        "confidence": 0.92, "reason": "速溶咖啡属于咖啡精汁及制品",
+        "basis": "依据：2101.11条文——咖啡浓缩精汁及以其为基本成分的制品",
+        "import_tariff": 12, "vat_rate": 13, "consumption_tax": 0
+    },
+    "红酒": {
+        "hs_code": "2204.2100", "name": "葡萄汽酒以外的鲜葡萄酿造的酒，装入2升及以下容器",
+        "confidence": 0.90, "reason": "鲜葡萄酿造的酒，通常装入2升及以下容器",
+        "basis": "依据：2204.21条文——鲜葡萄酿造的酒（葡萄汽酒除外），装入2升及以下容器",
+        "import_tariff": 14, "vat_rate": 13, "consumption_tax": 10
+    },
+    "葡萄酒": {
+        "hs_code": "2204.2100", "name": "葡萄汽酒以外的鲜葡萄酿造的酒，装入2升及以下容器",
+        "confidence": 0.90, "reason": "鲜葡萄酿造的酒，通常装入2升及以下容器",
+        "basis": "依据：2204.21条文——鲜葡萄酿造的酒（葡萄汽酒除外），装入2升及以下容器",
+        "import_tariff": 14, "vat_rate": 13, "consumption_tax": 10
+    },
+    "啤酒": {
+        "hs_code": "2203.0000", "name": "麦芽酿造的啤酒",
+        "confidence": 0.95, "reason": "麦芽酿造的啤酒",
+        "basis": "依据：2203.00条文——麦芽酿造的啤酒",
+        "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0
+    },
+    "t恤": {
+        "hs_code": "6109.1000", "name": "棉制T恤衫、汗衫及其他背心",
+        "confidence": 0.88, "reason": "针织T恤衫，通常为棉制",
+        "basis": "依据：6109.10条文——棉制T恤衫、汗衫及其他背心",
+        "import_tariff": 14, "vat_rate": 13, "consumption_tax": 0
+    },
+    "运动鞋": {
+        "hs_code": "6404.1100", "name": "橡胶、塑料、皮革及再生皮革制外底的纺织材料制面的运动鞋",
+        "confidence": 0.82, "reason": "运动鞋通常为纺织面、橡胶底",
+        "basis": "依据：6404.11条文——纺织材料制面的运动鞋，橡胶/塑料/皮革外底",
+        "import_tariff": 10, "vat_rate": 13, "consumption_tax": 0
+    },
+    "雨伞": {
+        "hs_code": "6601.9100", "name": "折叠伞",
+        "confidence": 0.88, "reason": "通常指折叠雨伞",
+        "basis": "依据：6601.91条文——折叠伞",
+        "import_tariff": 8, "vat_rate": 13, "consumption_tax": 0
+    },
+    "眼镜": {
+        "hs_code": "9004.9090", "name": "其他眼镜",
+        "confidence": 0.80, "reason": "眼镜，未明确是否太阳镜，按其他眼镜归类",
+        "basis": "依据：9004.90条文——其他眼镜",
+        "import_tariff": 6, "vat_rate": 13, "consumption_tax": 0
+    },
+    "太阳镜": {
+        "hs_code": "9004.1000", "name": "太阳镜",
+        "confidence": 0.92, "reason": "太阳镜，变色镜除外",
+        "basis": "依据：9004.10条文——太阳镜",
+        "import_tariff": 6, "vat_rate": 13, "consumption_tax": 0
+    },
+    "奶粉": {
+        "hs_code": "0402.2100", "name": "脂肪含量≤1.5%的固状乳及奶油",
+        "confidence": 0.85, "reason": "奶粉通常为脱脂或低脂固状乳",
+        "basis": "依据：0402.21条文——脂肪含量≤1.5%的固状乳及奶油",
+        "import_tariff": 5, "vat_rate": 13, "consumption_tax": 0
+    },
+    "不锈钢锅": {
+        "hs_code": "7323.9300", "name": "不锈钢制厨房器具",
+        "confidence": 0.90, "reason": "不锈钢制厨房用锅具",
+        "basis": "依据：7323.93条文——不锈钢制厨房器具",
+        "import_tariff": 8, "vat_rate": 13, "consumption_tax": 0
+    },
+}
+
+
+def _check_preset(description: str) -> dict:
+    """检查是否命中常见商品预置表，命中返回预置结果，否则返回None"""
+    desc = description.lower().strip()
+    # 精确匹配优先
+    if desc in PRESET_CODES:
+        return PRESET_CODES[desc]
+    # 包含匹配（按key长度降序，长key优先）
+    for key in sorted(PRESET_CODES.keys(), key=len, reverse=True):
+        if key in desc:
+            return PRESET_CODES[key]
+    return None
+
 
 def _expand_keyword(kw: str) -> list:
-    """扩展关键词：原词 + 同义词，去重保序"""
+    """扩展关键词：原词 + 同义词，去重保序。
+    优化：优先匹配最长的同义词key，避免短词污染（如'笔记本电脑'匹配后不再匹配'电脑'）。"""
     expanded = [kw]
-    for key, syns in SYNONYMS.items():
-        if key in kw or kw in key:
-            for s in syns:
+    # 按key长度降序排列，长key优先匹配
+    sorted_keys = sorted(SYNONYMS.keys(), key=len, reverse=True)
+    matched_keys = set()
+    for key in sorted_keys:
+        # 如果这个key已经被更长的key覆盖了，跳过
+        if any(key in mk or mk in key for mk in matched_keys):
+            continue
+        if len(kw) <= 2:
+            matched = (key == kw)
+        else:
+            matched = (key in kw or kw in key)
+        if matched:
+            matched_keys.add(key)
+            for s in SYNONYMS[key]:
                 if s not in expanded:
                     expanded.append(s)
     return expanded
@@ -204,9 +398,12 @@ def fuzzy_search(keyword: str, limit: int = 10) -> list:
 
         best_score = 0.0
         for search_kw in keywords:
-            # HS编码前缀匹配（超高权重，用于常见商品直接映射）
+            # HS编码前缀匹配（8位精确给400分，4位品目给150分）
             if search_kw.replace(".", "").isdigit() and hs_code.startswith(search_kw):
-                score = 200.0
+                if len(search_kw.replace(".", "")) >= 8:
+                    score = 400.0
+                else:
+                    score = 150.0
                 if score > best_score:
                     best_score = score
                 continue
@@ -250,6 +447,29 @@ def fuzzy_search(keyword: str, limit: int = 10) -> list:
             scored.append((best_score, item))
 
     scored.sort(key=lambda x: x[0], reverse=True)
+
+    # P0-1: HS编码层级过滤——同义词中含具体HS前缀时，优先返回同子目结果
+    hs_prefixes = []
+    for k in keywords:
+        k_clean = k.replace(".", "")
+        if k_clean.isdigit() and len(k_clean) >= 4:
+            # 用前6位作为子目过滤前缀（如8471.3090 -> 847130），避免8位太精确导致匹配不足
+            hs_prefixes.append(k_clean[:6])
+    hs_prefixes = list(set(hs_prefixes))  # 去重
+    if hs_prefixes and scored:
+        # 先按前缀过滤
+        prefix_matches = [(s, item) for s, item in scored
+                          if any(item.get("hs_code", "").replace(".", "")[:6] == p for p in hs_prefixes)]
+        # 前缀匹配≥2条就只用前缀结果，否则混合
+        if len(prefix_matches) >= 2:
+            scored = prefix_matches
+        else:
+            # 前缀匹配排前面，其余结果分数打5折
+            non_prefix = [(s * 0.5, item) for s, item in scored
+                           if not any(item.get("hs_code", "").replace(".", "")[:6] == p for p in hs_prefixes)]
+            scored = prefix_matches + non_prefix
+            scored.sort(key=lambda x: x[0], reverse=True)
+
     return [item for _, item in scored[:limit]]
 
 
@@ -374,6 +594,21 @@ def _create_llm(model_name: str):
 def run_classifier(description: str) -> dict:
     """用 LLM + 工具调用实现商品归类，模型失败自动切换下一个免费模型"""
     global _model_index
+
+    # 1. 精确缓存命中
+    cached = get_exact(description)
+    if cached:
+        print(f"[classify] 精确缓存命中: {description[:30]}", flush=True)
+        cached["from_cache"] = "exact"
+        return cached
+
+    # 2. 语义缓存命中
+    cached, matched_key = get_semantic(description)
+    if cached:
+        print(f"[classify] 语义缓存命中: {description[:30]} ≈ {matched_key[:30]}", flush=True)
+        cached["from_cache"] = "semantic"
+        return cached
+
     tools = [search_hs_code, get_hs_detail, calculate_tax]
     messages = [
         ("system", SYSTEM_PROMPT),
@@ -398,9 +633,10 @@ def run_classifier(description: str) -> dict:
                 if not response.tool_calls:
                     try:
                         result = json.loads(response.content)
-                        # 成功，记录当前模型
+                        # 成功，记录当前模型，写入缓存
                         _model_index = (_model_index + attempt) % len(FREE_MODELS)
                         print(f"[classify] 模型 {model_name} 成功返回 {len(result.get('recommendations',[]))} 条结果", flush=True)
+                        cache_put(description, result)
                         return result
                     except json.JSONDecodeError:
                         print(f"[classify] 模型 {model_name} 返回非JSON: {response.content[:100]}", flush=True)
@@ -425,6 +661,7 @@ def run_classifier(description: str) -> dict:
             try:
                 result = json.loads(final_response.content)
                 _model_index = (_model_index + attempt) % len(FREE_MODELS)
+                cache_put(description, result)
                 return result
             except json.JSONDecodeError:
                 return {"status": "max_iterations", "raw_output": final_response.content}
@@ -455,7 +692,13 @@ class ClassifyResponse(BaseModel):
 
 @app.get("/")
 def root():
-    return {"status": "ok", "service": "税则通", "version": "1.0.0"}
+    return {"status": "ok", "service": "税则通", "version": "1.1.0", "cache": cache_stats()}
+
+
+@app.get("/api/cache/stats")
+def cache_stats_endpoint():
+    """缓存统计接口"""
+    return cache_stats()
 
 
 def _format_search_results(items: list, description: str) -> list:
@@ -468,11 +711,16 @@ def _format_search_results(items: list, description: str) -> list:
         desc = _clean(item.get("description", ""))
         conf = round(0.9 - idx * 0.08, 2)  # 第一名0.9，依次递减
         comprehensive = ((1 + item["import_tariff"]/100) * (1 + item["vat_rate"]/100) - 1) * 100
+        # P1-2: 归类依据——用品目描述作为依据
+        hs_code = item.get("hs_code", "")
+        hs6 = hs_code.replace(".", "")[:6] if "." in hs_code else hs_code[:6]
+        basis = f"依据：品目{hs4[:4]}（{hs4}），税则号列{hs_code}" if hs4 else f"依据：税则号列{hs_code}"
         results.append({
             "hs_code": item["hs_code"],
             "name": display_name,
             "confidence": conf,
             "reason": f"税则数据库匹配：{desc or base_name}",
+            "basis": basis,
             "tax": {
                 "import_tariff": f"{item['import_tariff']}%",
                 "vat_rate": f"{item['vat_rate']}%",
@@ -487,6 +735,28 @@ def classify(request: ClassifyRequest):
     """商品归类接口（默认本地搜索，稳定可靠）：输入商品描述，返回HS Code候选"""
     if not request.description.strip():
         raise HTTPException(status_code=400, detail="商品描述不能为空")
+
+    # P1-1: 先查常见商品预置表，命中直接返回
+    preset = _check_preset(request.description)
+    if preset:
+        comprehensive = ((1 + preset["import_tariff"]/100) * (1 + preset["vat_rate"]/100) * (1 + preset["consumption_tax"]/100) - 1) * 100
+        return {
+            "status": "success",
+            "mode": "preset",
+            "recommendations": [{
+                "hs_code": preset["hs_code"],
+                "name": preset["name"],
+                "confidence": preset["confidence"],
+                "reason": preset["reason"],
+                "basis": preset["basis"],
+                "tax": {
+                    "import_tariff": f"{preset['import_tariff']}%",
+                    "vat_rate": f"{preset['vat_rate']}%",
+                    "comprehensive_rate": f"{comprehensive:.1f}%"
+                }
+            }],
+            "disclaimer": "本结果基于常见商品预置归类，仅供参考，实际归类以海关核定为准。"
+        }
 
     items = fuzzy_search(request.description, limit=8)
     results = _format_search_results(items, request.description)
@@ -505,7 +775,7 @@ def classify(request: ClassifyRequest):
             "recommendations": [],
             "disclaimer": "未在税则数据库中找到匹配商品，建议尝试更通用的关键词，或使用'AI智能归类'功能。",
             "feedback": {
-                "email": "hq15012670635@163.com",
+                "email": "contact@example.com",
                 "message": "请将您查询的商品名称发送到上述邮箱，我们会尽快补充数据。"
             }
         }

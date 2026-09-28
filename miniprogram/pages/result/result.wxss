@@ -82,6 +82,16 @@
   line-height: 1.6;
   margin-bottom: 16rpx;
 }
+.result-basis {
+  font-size: 24rpx;
+  color: #5B6BB5;
+  background: rgba(91,107,181,0.06);
+  border-left: 4rpx solid #5B6BB5;
+  padding: 12rpx 16rpx;
+  border-radius: 8rpx;
+  margin-bottom: 16rpx;
+  line-height: 1.5;
+}
 .result-tags {
   display: flex;
   flex-wrap: wrap;
@@ -168,6 +178,10 @@
 .mode-tag.mode-search {
   background: rgba(107,114,128,0.12);
   color: #6B7280;
+}
+.mode-tag.mode-preset {
+  background: rgba(82,196,26,0.12);
+  color: #3A9D12;
 }
 
 /* AI智能归类按钮 */

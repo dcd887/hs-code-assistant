@@ -93,3 +93,25 @@
   font-size: 22rpx;
   color: #9CA3AF;
 }
+.entry-row {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 24rpx;
+}
+.entry {
+  flex: 1;
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  text-align: center;
+}
+.entry-t {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1A1B1C;
+}
+.entry-d {
+  font-size: 22rpx;
+  color: #9CA3AF;
+  margin-top: 6rpx;
+}
