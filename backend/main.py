@@ -123,8 +123,8 @@ SYNONYMS = {
     "平板电脑": ["平板电脑", "便携式", "自动数据处理设备", "8471.3010"],
     "键盘": ["键盘", "输入设备"],
     "鼠标": ["鼠标", "输入设备"],
-    "手表": ["手表", "钟表", "9102"],
-    "智能手表": ["手表", "钟表", "9102"],
+    "手表": ["手表", "9102"],
+    "智能手表": ["手表", "9102"],
     "玩具": ["玩具"],
     "乐高": ["玩具", "积木"],
     "书": ["书", "印刷品"],
@@ -147,6 +147,7 @@ SYNONYMS = {
     "灯": ["灯具", "照明", "9405"],
     "台灯": ["灯具", "照明", "9405"],
     "电池": ["电池", "8507"],
+    "锂电池": ["锂离子电池", "蓄电池", "8507.6000"],
     "充电宝": ["锂离子电池", "8507.6000", "蓄电池", "移动电源"],
     "移动电源": ["锂离子电池", "8507.6000", "蓄电池"],
     "雨伞": ["雨伞", "伞", "6601"],
@@ -165,13 +166,13 @@ SYNONYMS = {
     "充电器": ["充电器", "电源", "8504"],
     "数据线": ["电缆", "电线", "8544"],
     "零食": ["食品", "零食"],
-    "巧克力": ["巧克力", "食品", "1806"],
+    "巧克力": ["巧克力", "1806"],
     "饼干": ["饼干", "食品"],
     "坚果": ["坚果", "食品"],
     "乌龙茶": ["半发酵茶", "茶叶", "0902"],
     "罗非鱼": ["熏鱼", "鱼", "0305"],
     "乳清粉": ["乳清", "0404"],
-    "鹅肝": ["肥肝", "鹅", "0207"],
+    "鹅肝": ["肥肝", "鹅肝"],
     "鲸鱼油": ["鲸油", "海生哺乳动物", "1504"],
     "馄饨": ["包馅面食", "饺子", "1902"],
     "蜂胶": ["蜂胶", "保健食品", "2106"],
@@ -392,8 +393,12 @@ PRESET_CODES = {
     "牛油果": {"hs_code": "0804.4000", "name": "鳄梨（牛油果）", "confidence": 0.95, "reason": "鲜牛油果即鳄梨，归0804.4000", "basis": "依据：0804.40条文——鳄梨，鲜或干", "import_tariff": 25, "vat_rate": 13, "consumption_tax": 0},
     "鸡肝": {"hs_code": "1602.2000", "name": "动物肝（制作或保藏）", "confidence": 0.92, "reason": "鸡肝罐头为制作或保藏的动物肝，归1602.2000（优先于鸡杂碎1602.32）", "basis": "依据：1602.20条文——动物肝，制作或保藏", "import_tariff": 5, "vat_rate": 13, "consumption_tax": 0},
     "金枪鱼罐头": {"hs_code": "1604.1400", "name": "金枪鱼制作或保藏", "confidence": 0.95, "reason": "块状金枪鱼罐头为制作或保藏的金枪鱼", "basis": "依据：1604.14条文——金枪鱼、鲣及狐鲣制作或保藏", "import_tariff": 5, "vat_rate": 13, "consumption_tax": 0},
+    "块状金枪鱼制作的罐头": {"hs_code": "1604.1400", "name": "金枪鱼制作或保藏（罐头）", "confidence": 0.95, "reason": "块状金枪鱼制作的罐头为制作或保藏的金枪鱼，归1604.1400", "basis": "依据：1604.14条文——金枪鱼、鲣及狐鲣制作或保藏", "import_tariff": 5, "vat_rate": 13, "consumption_tax": 0},
     "冰淇淋": {"hs_code": "2105.0000", "name": "冰淇淋", "confidence": 0.95, "reason": "巧克力冰淇淋仍属冰淇淋，不论是否含可可均归2105.0000", "basis": "依据：2105.00条文——冰淇淋及其他冰制食品，不论是否含可可", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
     "棒棒糖": {"hs_code": "1704.9000", "name": "其他含糖糖果（棒棒糖）", "confidence": 0.92, "reason": "棒棒糖为含糖糖果（硬糖），归1704.9000", "basis": "依据：1704.90条文——其他不含可可的糖食", "import_tariff": 10, "vat_rate": 13, "consumption_tax": 0},
+    "黑巧克力": {"hs_code": "1806.3200", "name": "其他不夹心巧克力（含黑巧克力）", "confidence": 0.90, "reason": "黑巧克力为不夹心块状巧克力，归1806.3200（1806.3100为夹心）", "basis": "依据：1806.32条文——其他不夹心的块状或条状巧克力", "import_tariff": 10, "vat_rate": 13, "consumption_tax": 0},
+    "锂电池": {"hs_code": "8507.6000", "name": "锂离子蓄电池", "confidence": 0.92, "reason": "锂电池为锂离子蓄电池，归8507.6000（2805.30的'电池级'指锂金属原料，非电池产品）", "basis": "依据：8507.60条文——锂离子蓄电池", "import_tariff": 8, "vat_rate": 13, "consumption_tax": 0},
+    "手表": {"hs_code": "9102.1900", "name": "其他手表（非贵金属表壳）", "confidence": 0.80, "reason": "手表通用词按普通金属表归9102（9101为贵金属表壳）；子目按机芯类型确认，1900为电子表'其他'", "basis": "依据：品目9102条文——手表、怀表及其他表（税目91.01货品除外）", "import_tariff": 8, "vat_rate": 13, "consumption_tax": 0},
     "活鸡，种用": {"hs_code": "0105.9410", "name": "改良种用鸡（重量>185g）", "confidence": 0.90, "reason": "2.5kg活鸡种用为改良种用鸡（>185g），归0105.9410", "basis": "依据：0105.94条文——鸡，重量超过185克；子目9410改良种用", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
     "活鸡,种用": {"hs_code": "0105.9410", "name": "改良种用鸡（重量>185g）", "confidence": 0.90, "reason": "2.5kg活鸡种用为改良种用鸡（>185g），归0105.9410", "basis": "依据：0105.94条文——鸡，重量超过185克；子目9410改良种用", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
     "种用活鸡": {"hs_code": "0105.9410", "name": "改良种用鸡（重量>185g）", "confidence": 0.90, "reason": "2.5kg活鸡种用为改良种用鸡（>185g），归0105.9410", "basis": "依据：0105.94条文——鸡，重量超过185克；子目9410改良种用", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
@@ -434,6 +439,14 @@ PRESET_CODES = {
     "驴肉": {"hs_code": "0205.0000", "name": "鲜、冷、冻马、驴、骡肉 20", "confidence": 0.85, "reason": "驴肉按主体词与状态词归类，锁02章命中0205.0000", "basis": "依据：第02章品目0205.0000条文——鲜、冷、冻马、驴、骡肉 20", "import_tariff": 0.0, "vat_rate": 13, "consumption_tax": 0},
     "冻全鸡": {"hs_code": "0207.1200", "name": "整只，冻的 20", "confidence": 0.85, "reason": "冻全鸡按主体词与状态词归类，锁02章命中0207.1200", "basis": "依据：第02章品目0207.1200条文——整只，冻的 20", "import_tariff": 0.0, "vat_rate": 13, "consumption_tax": 0},
     "全鸡": {"hs_code": "0207.1100", "name": "整只，鲜或冷的 20", "confidence": 0.85, "reason": "全鸡按主体词与状态词归类，锁02章命中0207.1100", "basis": "依据：第02章品目0207.1100条文——整只，鲜或冷的 20", "import_tariff": 0.0, "vat_rate": 13, "consumption_tax": 0},
+    "冻的鹅肝": {"hs_code": "0207.5500", "name": "其他（鹅、鸭食用杂碎），冻的 20", "confidence": 0.92, "reason": "冻鹅肝为鹅/鸭食用杂碎（冻），归0207.5500（税目01.05所列家禽的鲜、冷、冻肉及食用杂碎，鹅/鸭项下'其他，冻的'）", "basis": "依据：第02章品目0207.5500条文——鹅/鸭的食用杂碎，冻的", "import_tariff": 0.0, "vat_rate": 13, "consumption_tax": 0},
+    "冻鹅肝": {"hs_code": "0207.5500", "name": "其他（鹅、鸭食用杂碎），冻的 20", "confidence": 0.92, "reason": "冻鹅肝为鹅/鸭食用杂碎（冻），归0207.5500", "basis": "依据：第02章品目0207.5500条文——鹅/鸭的食用杂碎，冻的", "import_tariff": 0.0, "vat_rate": 13, "consumption_tax": 0},
+    "鹅肝": {"hs_code": "0207.5300", "name": "肥肝（鹅肝、鸭肝），鲜或冷的 20", "confidence": 0.85, "reason": "鹅肝为鹅/鸭肥肝（鲜或冷），归0207.5300；若为冻态则归0207.5500", "basis": "依据：第02章品目0207.5300条文——肥肝，鲜或冷的", "import_tariff": 0.0, "vat_rate": 13, "consumption_tax": 0},
+    "冻的鸭肝": {"hs_code": "0207.5500", "name": "其他（鹅、鸭食用杂碎），冻的 20", "confidence": 0.92, "reason": "冻鸭肝为鹅/鸭食用杂碎（冻），归0207.5500", "basis": "依据：第02章品目0207.5500条文——鹅/鸭的食用杂碎，冻的", "import_tariff": 0.0, "vat_rate": 13, "consumption_tax": 0},
+    "冻鸭肝": {"hs_code": "0207.5500", "name": "其他（鹅、鸭食用杂碎），冻的 20", "confidence": 0.92, "reason": "冻鸭肝为鹅/鸭食用杂碎（冻），归0207.5500", "basis": "依据：第02章品目0207.5500条文——鹅/鸭的食用杂碎，冻的", "import_tariff": 0.0, "vat_rate": 13, "consumption_tax": 0},
+    "鸭肝": {"hs_code": "0207.5300", "name": "肥肝（鹅肝、鸭肝），鲜或冷的 20", "confidence": 0.85, "reason": "鸭肝为鹅/鸭肥肝（鲜或冷），归0207.5300；若为冻态则归0207.5500", "basis": "依据：第02章品目0207.5300条文——肥肝，鲜或冷的", "import_tariff": 0.0, "vat_rate": 13, "consumption_tax": 0},
+    "冻鸡肝": {"hs_code": "0207.4500", "name": "其他（鸡的食用杂碎），冻的 20", "confidence": 0.92, "reason": "冻鸡肝为鸡的食用杂碎（冻），归0207.4500（0207.4300为鲜/冷的肥肝）", "basis": "依据：第02章品目0207.4500条文——鸡的食用杂碎，其他，冻的", "import_tariff": 0.0, "vat_rate": 13, "consumption_tax": 0},
+    "冻的鸡肝": {"hs_code": "0207.4500", "name": "其他（鸡的食用杂碎），冻的 20", "confidence": 0.92, "reason": "冻鸡肝为鸡的食用杂碎（冻），归0207.4500（0207.4300为鲜/冷的肥肝）", "basis": "依据：第02章品目0207.4500条文——鸡的食用杂碎，其他，冻的", "import_tariff": 0.0, "vat_rate": 13, "consumption_tax": 0},
     "鲜牛奶": {"hs_code": "0401.2000", "name": "按重量计脂肪含量超过1％，但", "confidence": 0.85, "reason": "鲜牛奶按主体词与状态词归类，锁04章命中0401.2000", "basis": "依据：第04章品目0401.2000条文——按重量计脂肪含量超过1％，但", "import_tariff": 0.0, "vat_rate": 13, "consumption_tax": 0},
     "奶粉（婴儿）": {"hs_code": "1901.1010", "name": "配方奶粉 15", "confidence": 0.85, "reason": "奶粉（婴儿）按主体词与状态词归类，锁19章命中1901.1010", "basis": "依据：第19章品目1901.1010条文——配方奶粉 15", "import_tariff": 0.0, "vat_rate": 13, "consumption_tax": 0},
     "牛毛": {"hs_code": "0502.9020", "name": "废料 20", "confidence": 0.85, "reason": "牛毛按主体词与状态词归类，锁05章命中0502.9020", "basis": "依据：第05章品目0502.9020条文——废料 20", "import_tariff": 0.0, "vat_rate": 13, "consumption_tax": 0},
@@ -696,6 +709,26 @@ PRESET_CODES = {
     "复印机": {"hs_code": "8443.3911", "name": "将原件直接复印的（直接法） 0", "confidence": 0.6, "reason": "PRESET修复：主体词锁章+章内子目核验", "basis": "2026进出口税则库核验", "import_tariff": None, "vat_rate": None, "consumption_tax": None},
     "火柴": {"hs_code": "3605.0000", "name": "火柴，但税目36.04的烟火制品除", "confidence": 0.6, "reason": "PRESET修复：主体词锁章+章内子目核验", "basis": "2026进出口税则库核验", "import_tariff": None, "vat_rate": None, "consumption_tax": None},
     "轮船": {"hs_code": "8901.1010", "name": "机动船舶", "confidence": 0.6, "reason": "PRESET修复：主体词锁章+章内子目核验", "basis": "2026进出口税则库核验", "import_tariff": None, "vat_rate": None, "consumption_tax": None},
+    # ===== 2026-10-01 扩测补词：12个拒答商品 + 用户输入变体 =====
+    "鲜猪肉": {"hs_code": "0203.1900", "name": "其他鲜、冷猪肉", "confidence": 0.9, "reason": "鲜猪肉为鲜冷猪肉，非乳猪/带骨部位，归0203.1900", "basis": "依据：0203.19条文——其他鲜、冷猪肉", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
+    "鲜切玫瑰": {"hs_code": "0603.1100", "name": "鲜玫瑰（切花）", "confidence": 0.9, "reason": "鲜切玫瑰为鲜的插花及花蕾（玫瑰），归0603.1100", "basis": "依据：0603.11条文——鲜的玫瑰", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
+    "鲜洋葱": {"hs_code": "0703.1010", "name": "鲜洋葱", "confidence": 0.92, "reason": "鲜洋葱为鲜或冷藏的洋葱，归0703.1010", "basis": "依据：0703.10条文——洋葱及青葱，鲜或冷藏；子目1010洋葱", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
+    "葵花籽": {"hs_code": "1206.0090", "name": "其他葵花籽（非种用）", "confidence": 0.9, "reason": "食用葵花籽非种用，归1206.0090（种用归0010）", "basis": "依据：1206.00条文——葵花籽；子目0090其他", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
+    "竹编材料": {"hs_code": "1401.1000", "name": "竹（编结用）", "confidence": 0.9, "reason": "竹编材料为编结用竹，归1401.1000", "basis": "依据：1401.10条文——竹，主要用于编结", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
+    "白砂糖": {"hs_code": "1701.9910", "name": "砂糖（白砂糖）", "confidence": 0.92, "reason": "白砂糖为甘蔗糖或甜菜糖精制得到的砂糖，归1701.9910", "basis": "依据：1701.99条文——其他甘蔗糖、甜菜糖及化学纯蔗糖；子目9910砂糖", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
+    "红色颜料": {"hs_code": "3204.1700", "name": "颜料及以其为基本成分的制品", "confidence": 0.85, "reason": "红色颜料为有机合成颜料，归3204.1700（无机颜料如氧化铁红归3206，需确认）", "basis": "依据：3204.17条文——颜料及以其为基本成分的制品", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
+    "洗发水": {"hs_code": "3305.1000", "name": "洗发剂（香波）", "confidence": 0.95, "reason": "洗发水为洗发剂，归3305.1000", "basis": "依据：3305.10条文——洗发剂（香波）", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
+    "无纺布": {"hs_code": "5603.1290", "name": "其他化学纤维制无纺织物（25-70g/㎡）", "confidence": 0.7, "reason": "通用无纺布按化学纤维制25-70g/㎡未浸渍归5603.1290；子目依克重/材质细分，克重明确时请按实际调整", "basis": "依据：5603.12条文——化学纤维制无纺织物，25g<每平米≤70g，其他", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
+    "毛巾布": {"hs_code": "5802.1090", "name": "其他棉制毛巾织物", "confidence": 0.85, "reason": "毛巾布为毛巾织物及类似毛圈机织物，棉制未漂白以外归5802.1090（化纤制归5802.2030）", "basis": "依据：5802.10条文——棉制毛巾织物及类似毛圈机织物；子目1090其他", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
+    "抗原检测试剂": {"hs_code": "3822.1900", "name": "其他诊断试剂（抗原检测）", "confidence": 0.9, "reason": "抗原检测试剂为诊断或实验用试剂，归3822.1900（非疟疾/寨卡/血型专用）", "basis": "依据：3822.19条文——其他附于衬背上的诊断或实验用试剂", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
+    "稀土矿": {"hs_code": "2530.9020", "name": "稀土金属矿", "confidence": 0.9, "reason": "稀土矿为稀土金属矿，归2530.9020", "basis": "依据：2530.90条文——其他品目未列名的矿产品；子目9020稀土金属矿", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
+    "炒熟松子": {"hs_code": "2008.1999", "name": "制作或保藏的坚果（炒松子）", "confidence": 0.9, "reason": "炒熟的松子属制作或保藏的坚果，归2008.1999（超出0802鲜干范围）", "basis": "依据：2008.19条文——其他制作或保藏的坚果", "import_tariff": 5, "vat_rate": 13, "consumption_tax": 0},
+    "活鸡种用": {"hs_code": "0105.9410", "name": "改良种用鸡（重量>185g）", "confidence": 0.9, "reason": "2.5kg活鸡种用为改良种用鸡（>185g），归0105.9410", "basis": "依据：0105.94条文——鸡，重量超过185克；子目9410改良种用", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
+    "手机钢化膜": {"hs_code": "7007.1900", "name": "其他钢化安全玻璃（手机钢化膜）", "confidence": 0.7, "reason": "手机钢化膜为钢化玻璃制屏幕保护膜，按钢化安全玻璃归7007.1900；实务亦有按8529/9001归类观点，建议复核", "basis": "依据：7007.19条文——钢化安全玻璃，其他", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
+    "无纺布（化纤）": {"hs_code": "5603.1290", "name": "其他化学纤维制无纺织物（25-70g/㎡）", "confidence": 0.7, "reason": "化纤无纺布25-70g/㎡未浸渍归5603.1290，克重明确时按实际调整", "basis": "依据：5603.12条文", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
+    "毛圈织物": {"hs_code": "5802.1090", "name": "其他棉制毛巾织物", "confidence": 0.85, "reason": "毛圈织物即毛巾织物，棉制归5802.1090", "basis": "依据：5802.10条文", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
+    "检测试剂盒": {"hs_code": "3822.1900", "name": "其他诊断试剂", "confidence": 0.9, "reason": "检测试剂盒为诊断试剂，归3822.1900", "basis": "依据：3822.19条文", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
+    "肥肝": {"hs_code": "0207.5300", "name": "肥肝（鹅肝、鸭肝），鲜或冷的", "confidence": 0.85, "reason": "肥肝通常指鹅/鸭肥肝，归0207.5300（冻的归0207.5500）", "basis": "依据：0207.53条文——肥肝（鹅肝、鸭肝），鲜或冷的", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
 }
 
 
@@ -707,8 +740,15 @@ def _check_preset(description: str) -> dict:
         if key.lower() == desc:
             return PRESET_CODES[key]
     # 包含匹配（按key长度降序，长key优先）
+    # 配件后缀防护：描述中若出现"钢化膜/保护膜/壳/套/贴/支架/挂绳/充电器"等配件词，
+    # 说明是配件而非主机本体，不命中主机类preset（如"手机钢化膜"不归"手机"8517.1300）
+    accessory_markers = ("膜", "壳", "套", "贴", "支架", "挂绳", "充电器", "数据线", "底座", "保护")
+    is_accessory = any(m in desc for m in accessory_markers)
     for key in sorted(PRESET_CODES.keys(), key=len, reverse=True):
         if key.lower() in desc:
+            # 主机类preset（含"机/器/电脑/电视"等）遇配件描述则跳过，交给模糊搜索
+            if is_accessory and any(m in key for m in ("手机", "电脑", "平板", "电视", "相机", "空调", "冰箱")):
+                continue
             return PRESET_CODES[key]
     return None
 
@@ -736,6 +776,11 @@ def _expand_keyword(kw: str) -> list:
     return expanded
 
 
+def _is_cjk(ch: str) -> bool:
+    """判断字符是否为中日韩统一表意文字（用于过滤数字/单位/符号组成的伪bigram）"""
+    return '\u4e00' <= ch <= '\u9fff'
+
+
 def fuzzy_search(keyword: str, limit: int = 10) -> list:
     """中文模糊搜索：精确子串匹配优先，同义词扩展匹配，连续词匹配次之，单字匹配兜底，按相关度排序。
     AI 失效时作为降级搜索，保证小程序基本可用。"""
@@ -745,6 +790,15 @@ def fuzzy_search(keyword: str, limit: int = 10) -> list:
 
     # 同义词扩展：同时用原词和同义词搜索
     keywords = _expand_keyword(kw)
+
+    # 配件防护下沉到模糊搜索：查询词为配件（含"膜/壳/套/贴/支架"等）时，
+    # 剔除主机类同义词（手机→智能手机/移动电话/8517.1300 等），
+    # 避免"手机钢化膜"被 8517.1300 编码前缀 400 分霸榜归到手机本体
+    accessory_markers = ("膜", "壳", "套", "贴", "支架", "挂绳", "充电器", "数据线", "底座", "保护")
+    host_markers = ("手机", "电脑", "平板", "电视", "相机", "空调", "冰箱", "移动电话", "电话机", "智能手机")
+    is_accessory = any(m in kw for m in accessory_markers)
+    if is_accessory:
+        keywords = [k for k in keywords if not any(h in k for h in host_markers)]
 
     scored = []
     for item in HS_CODES:
@@ -760,23 +814,35 @@ def fuzzy_search(keyword: str, limit: int = 10) -> list:
 
         best_score = 0.0
         for search_kw in keywords:
-            # HS编码前缀匹配（8位精确给400分，4位品目给150分）
+            # HS编码前缀匹配（8位精确给400分，4位品目给60分）
+            # 4位前缀分必须低于精确子串分（85/100），否则同义词中的数字前缀会霸榜，
+            # 例如"鹅肝"→["肥肝","鹅","0207"]，0207前缀150分压过"肥肝"精确匹配85分，
+            # 导致整只鸡0207.11排在真正命中的0207.53前面
             if search_kw.replace(".", "").isdigit() and hs_code.startswith(search_kw):
                 if len(search_kw.replace(".", "")) >= 8:
                     score = 400.0
                 else:
-                    score = 150.0
+                    score = 60.0
                 if score > best_score:
                     best_score = score
                 continue
 
-            # 提取连续2字词
-            bigrams = [search_kw[i:i + 2] for i in range(len(search_kw) - 1) if " " not in search_kw[i:i + 2]]
+            # 提取连续2字词：仅保留纯汉字bigram。
+            # 过滤数字/单位/符号bigram（如"2.5kg活鸡种用"→"2."".5""5k""kg""g活"，
+            # "手机钢化膜"→"85""51""17""13""30"），避免命中无关编码（如"05"命中3105/4105/7105）
+            bigrams = [search_kw[i:i + 2] for i in range(len(search_kw) - 1)
+                       if " " not in search_kw[i:i + 2]
+                       and _is_cjk(search_kw[i]) and _is_cjk(search_kw[i + 1])]
 
             # 1. 精确子串匹配（最高分）
             if search_kw in text:
                 # 同义词精确匹配比原词精确匹配略低，但仍远高于其他
                 base = 100.0 if search_kw == kw else 85.0
+                # 同义词命中机械类条目降权：如"坚果"精确命中"水果、坚果或蔬菜加工机器"，
+                # 但原查询词不含机械语义时，说明是泛词污染（应归0802松子而非8438加工机器）
+                if search_kw != kw and any(m in text for m in ("机器", "设备", "装置", "机械")) \
+                        and not any(m in kw for m in ("机器", "机", "器", "设备", "装置", "机械")):
+                    base *= 0.4
                 score = base - text.index(search_kw) * 0.05
             else:
                 # 2. 连续2字词匹配
@@ -786,11 +852,11 @@ def fuzzy_search(keyword: str, limit: int = 10) -> list:
                     score = base + len(matched_bigrams) * 15.0
                     for i in range(len(search_kw) - 2):
                         trigram = search_kw[i:i + 3]
-                        if " " not in trigram and trigram in text:
+                        if " " not in trigram and all(_is_cjk(c) for c in trigram) and trigram in text:
                             score += 10.0
                 else:
-                    # 3. 单字匹配（兜底，大幅降权，要求匹配率高）
-                    chars = [c for c in search_kw if not c.isspace()]
+                    # 3. 单字匹配（兜底，大幅降权，要求匹配率高；仅汉字参与）
+                    chars = [c for c in search_kw if _is_cjk(c)]
                     if not chars:
                         continue
                     unique_chars = set(chars)
@@ -805,8 +871,9 @@ def fuzzy_search(keyword: str, limit: int = 10) -> list:
             if score > best_score:
                 best_score = score
 
-        # 低分过滤：仅单字弱匹配（<=8分）视为噪音，不硬猜，留给人工/预裁定
-        if best_score >= 10.0:
+        # 低分过滤（合规拒答）：仅单bigram弱匹配（<60分，如"土壤"命中"土壤加热器"）视为无可靠依据，
+        # 不硬凑编码，返回空列表走"无可靠依据，建议申请预裁定或咨询专业关务"分支
+        if best_score >= 60.0:
             scored.append((best_score, item))
 
     scored.sort(key=lambda x: x[0], reverse=True)
@@ -932,12 +999,20 @@ def calculate_tax(hs_code: str, customs_value: float) -> str:
 
 SYSTEM_PROMPT = """你是一个专业的海关商品归类助手。用户会输入商品描述，你必须调用工具查询后给出HS Code推荐。
 
+【合规硬约束（必须严格遵守）】
+1. 绝不输出"照此申报""保证合规""选这个更省税"等越界表述。
+2. 无可靠依据时，必须输出"无可靠依据，建议申请预裁定或咨询专业关务"，不允许硬凑编码。
+3. 每条结论必须附来源：税则条文/类注章注/归类决定文号/预裁定编号。无来源的结论禁止输出。
+4. 通用AI归类准确率不能令人满意，你的答案只作为参考，最终归类以《进出口税则》、归类总规则和相关税则注释为准。
+
 【强制规则】
 1. 收到任何商品描述，必须先调用 search_hs_code 工具搜索，禁止直接回复
 2. 搜索到结果后，可调用 get_hs_detail 获取详细信息
 3. 最后输出纯JSON格式的推荐结果，不要任何解释文字、不要markdown代码块
 4. 必须返回3-5个候选结果，按相关度从高到低排序，让用户自行确认
 5. confidence字段反映确定度：非常确定0.9+，比较确定0.7-0.89，仅供参考0.5-0.69
+6. 每个候选必须附 source 字段（税则条文依据，如"品目XXXX·税则号列XXXX"），无来源的候选禁止输出
+7. 若搜索无结果或信息不足，recommendations 必须为空数组，并输出 disclaimer 含"无可靠依据，建议申请预裁定或咨询专业关务"
 
 【常见归类指引（搜索结果不明确时参考）】
 - T恤/短袖/汗衫/背心 → 6109（针织T恤衫），棉制归6109.1000
@@ -953,7 +1028,7 @@ SYSTEM_PROMPT = """你是一个专业的海关商品归类助手。用户会输�
 - 啤酒 → 2203
 
 输出格式（纯JSON，3-5个候选）：
-{"recommendations":[{"hs_code":"编码","name":"商品名称","confidence":0.9,"reason":"归类理由","tax":{"import_tariff":"0%","vat_rate":"13%","comprehensive_rate":"13.0%"}}],"disclaimer":"本结果仅供参考，实际归类以海关核定为准"}
+{"recommendations":[{"hs_code":"编码","name":"商品名称","confidence":0.9,"reason":"归类理由","source":"税则依据（品目/章注/归类总规则）","tax":{"import_tariff":"0%","vat_rate":"13%","comprehensive_rate":"13.0%"}}],"disclaimer":"本结果仅供参考，不构成申报依据，最终申报责任由申报主体承担。最终归类以海关核定为准。"}
 
 注意：搜索不到就如实说recommendations为空，不要编造编码。"""
 
@@ -1088,7 +1163,9 @@ def _format_search_results(items: list, description: str) -> list:
         display_name = f"{base_name}（{hs4}）" if hs4 and len(base_name) <= 4 else base_name
         desc = _clean(item.get("description", ""))
         conf = round(0.9 - idx * 0.08, 2)  # 第一名0.9，依次递减
-        comprehensive = ((1 + item["import_tariff"]/100) * (1 + item["vat_rate"]/100) - 1) * 100
+        tariff = item.get("import_tariff") or 0
+        vat = item.get("vat_rate") or 0
+        comprehensive = ((1 + tariff/100) * (1 + vat/100) - 1) * 100
         # P1-2: 归类依据——用品目描述作为依据
         hs_code = item.get("hs_code", "")
         hs6 = hs_code.replace(".", "")[:6] if "." in hs_code else hs_code[:6]
@@ -1100,8 +1177,8 @@ def _format_search_results(items: list, description: str) -> list:
             "reason": f"税则数据库匹配：{desc or base_name}",
             "basis": basis,
             "tax": {
-                "import_tariff": f"{item['import_tariff']}%",
-                "vat_rate": f"{item['vat_rate']}%",
+                "import_tariff": f"{tariff}%",
+                "vat_rate": f"{vat}%",
                 "comprehensive_rate": f"{comprehensive:.1f}%"
             }
         })
@@ -1117,7 +1194,11 @@ def classify(request: ClassifyRequest):
     # P1-1: 先查常见商品预置表，命中直接返回
     preset = _check_preset(request.description)
     if preset:
-        comprehensive = ((1 + preset["import_tariff"]/100) * (1 + preset["vat_rate"]/100) * (1 + preset["consumption_tax"]/100) - 1) * 100
+        # None税率容错（历史占位条目无税率数据时按0计算并标注）
+        t = preset["import_tariff"] or 0
+        v = preset["vat_rate"] or 0
+        c = preset["consumption_tax"] or 0
+        comprehensive = ((1 + t/100) * (1 + v/100) * (1 + c/100) - 1) * 100
         return {
             "status": "success",
             "mode": "preset",
@@ -1128,12 +1209,12 @@ def classify(request: ClassifyRequest):
                 "reason": preset["reason"],
                 "basis": preset["basis"],
                 "tax": {
-                    "import_tariff": f"{preset['import_tariff']}%",
-                    "vat_rate": f"{preset['vat_rate']}%",
+                    "import_tariff": f"{t}%",
+                    "vat_rate": f"{v}%",
                     "comprehensive_rate": f"{comprehensive:.1f}%"
                 }
             }],
-            "disclaimer": "本结果基于常见商品预置归类，仅供参考，实际归类以海关核定为准。"
+            "disclaimer": "本结果基于常见商品预置归类，仅供参考，不构成申报依据，最终申报责任由申报主体承担。最终归类以海关核定为准。"
         }
 
     items = fuzzy_search(request.description, limit=8)
@@ -1144,14 +1225,14 @@ def classify(request: ClassifyRequest):
             "status": "success",
             "mode": "search",
             "recommendations": results,
-            "disclaimer": "本结果基于税则数据库关键词匹配，仅供参考，实际归类以海关核定为准。可点击下方'AI智能归类'获取更精准推荐。"
+            "disclaimer": "本结果基于税则数据库关键词匹配，仅供参考，不构成申报依据，最终申报责任由申报主体承担。最终归类以海关核定为准。可点击下方'AI智能归类'获取更精准推荐。"
         }
     else:
         return {
             "status": "not_found",
             "mode": "search",
             "recommendations": [],
-            "disclaimer": "未在税则数据库中找到匹配商品，建议尝试更通用的关键词，或使用'AI智能归类'功能。",
+            "disclaimer": "无可靠依据，建议申请预裁定或咨询专业关务。未在税则数据库中找到匹配商品，可尝试更通用的关键词，或使用'AI智能归类'功能。",
             "feedback": {
                 "email": "contact@example.com",
                 "message": "请将您查询的商品名称发送到上述邮箱，我们会尽快补充数据。"
