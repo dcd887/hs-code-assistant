@@ -1,55 +1,35 @@
 # -*- coding: utf-8 -*-
-"""2026-09-29 扩大测试：覆盖1-97章代表商品 + 热点/禁限/工艺商品（期望以库内存在性为基准）"""
-import sys, types, io, json, os
+"""1-97章代表商品 + 热点/禁限/工艺商品宽测（期望以库内存在性为基准）
 
-WORK = r"C:\Users\kjds\Desktop\06-学习\hs-code-ai-assistant\backend"
+2026-10-14 修复：
+  * 删除为旧 langchain/dotenv/cache 导入而设的桩模块 —— 后端已不再导入它们；
+  * 数据文件现在是 {"meta":..., "items":[...]}，读取时取 items；
+  * 检索入口改为**走接口同一条链路**（先查 PRESET_CODES 预置表，未命中再 fuzzy_search），
+    旧版直接调 search_hs_code 工具函数，已随 AI 路径一起删除。
+"""
+import sys, io, json, os
 
-cache_mod = types.ModuleType("cache")
-for a in ("get_exact","get_semantic","put","get_stats"): setattr(cache_mod, a, lambda *x, **k: None)
-sys.modules["cache"] = cache_mod
-fastapi_mod = types.ModuleType("fastapi")
-class _HTTPException(Exception): pass
-class _F:
-    def __init__(self,*a,**k): pass
-    def add_middleware(self,*a,**k): pass
-    def get(self,*a,**k):
-        def d(f): return f
-        return d
-    def post(self,*a,**k):
-        def d(f): return f
-        return d
-fastapi_mod.FastAPI=_F; fastapi_mod.HTTPException=_HTTPException; fastapi_mod.BaseModel=type("B",(),{}); fastapi_mod.CORSMiddleware=type("C",(),{})
-sys.modules["fastapi"]=fastapi_mod
-mw=types.ModuleType("fastapi.middleware"); sys.modules["fastapi.middleware"]=mw
-cors=types.ModuleType("fastapi.middleware.cors"); cors.CORSMiddleware=fastapi_mod.CORSMiddleware; sys.modules["fastapi.middleware.cors"]=cors
-dv=types.ModuleType("dotenv"); dv.load_dotenv=lambda *a,**k: None; sys.modules["dotenv"]=dv
-pd=types.ModuleType("pydantic"); pd.BaseModel=type("B",(),{}); sys.modules["pydantic"]=pd
-uv=types.ModuleType("uvicorn"); uv.run=lambda *a,**k: None; sys.modules["uvicorn"]=uv
-lc=types.ModuleType("langchain_core"); lcp=types.ModuleType("langchain_core.prompts"); lcp.ChatPromptTemplate=type("CPT",(),{})
-lct=types.ModuleType("langchain_core.tools")
-def _tool(f): return f
-lct.tool=_tool
-lcm=types.ModuleType("langchain_core.messages")
-for n in ("AIMessage","HumanMessage","ToolMessage"): setattr(lcm,n,type(n,(),{}))
-lc.prompts=lcp; lc.tools=lct; lc.messages=lcm
-sys.modules["langchain_core"]=lc; sys.modules["langchain_core.prompts"]=lcp; sys.modules["langchain_core.tools"]=lct; sys.modules["langchain_core.messages"]=lcm
-lo=types.ModuleType("langchain_openai"); lo.ChatOpenAI=type("CO",(),{}); sys.modules["langchain_openai"]=lo
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import main as backend
 
-main_path = os.path.join(WORK, "main.py")
-src = open(main_path, encoding="utf-8").read()
-ns = {"__file__": main_path, "__name__": "__main__"}
-exec(compile(src, "main.py", "exec"), ns)
-search_hs_code = ns["search_hs_code"]
-fuzzy_search = ns["fuzzy_search"]
+WORK = os.path.dirname(os.path.abspath(__file__))
+fuzzy_search = backend.fuzzy_search
+
 
 def top_code(kw):
+    """返回检索首条的 HS 编码（无命中返回 None）。与 /api/classify 同链路。"""
     try:
-        data = json.loads(search_hs_code(kw))
-        if data.get("status") == "success" and data.get("results"):
-            return data["results"][0]["hs_code"]
-        return None
+        preset = backend._check_preset(kw)
+        if preset:
+            return preset.get("hs_code")
+        scored = fuzzy_search(kw, limit=1, with_scores=True)
+        if scored:
+            return scored[0][1].get("hs_code")
     except Exception:
         return None
+    return None
+
 
 def ch(code):
     return code.replace(".", "")[:2] if code else None
@@ -116,8 +96,9 @@ ITEMS = [
 ]
 
 # 预检：期望品目在库内是否存在（缺失=该题跳过，记录待人工核）
-with open(os.path.join(WORK,"data/hs_codes_full.json"),encoding="utf-8") as f:
-    HS = json.load(f)
+with open(os.path.join(WORK, "data", "hs_codes_full.json"), encoding="utf-8") as f:
+    _raw = json.load(f)
+HS = _raw["items"] if isinstance(_raw, dict) else _raw
 codes = set()
 for it in HS:
     c = it.get("hs_code","")

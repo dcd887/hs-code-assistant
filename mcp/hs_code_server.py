@@ -32,7 +32,7 @@ def search_hs_code(keyword: str, category: str = "") -> str:
         category: 可选，商品类别筛选，如"机电产品"、"纺织服装"、"食品饮料"
     
     Returns:
-        JSON格式的搜索结果，包含匹配的HS Code、商品名称、税率、监管条件等
+        JSON格式的搜索结果，包含匹配的HS Code、商品名称、进口关税与增值税。注：本库 supervision 字段全部为空，未收录监管条件
     """
     results = []
     keyword_lower = keyword.lower()
@@ -91,7 +91,7 @@ def search_hs_code(keyword: str, category: str = "") -> str:
 @mcp.tool()
 def get_hs_detail(hs_code: str) -> str:
     """
-    根据 HS Code 获取商品详细信息，包括税率、监管条件、归类依据。
+    根据 HS Code 获取商品详细信息，包括进口关税、增值税与归类依据。注：本库未收录监管条件与出口退税率。
     
     Args:
         hs_code: 海关编码，如"8471.30.00"
