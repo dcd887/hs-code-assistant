@@ -151,6 +151,11 @@
   background: #F3F4F6;
   color: #4B5563;
 }
+/* 未命中时的"重试一次"按钮（对应 result.js 的 retry()，此前该函数没有被任何按钮绑定） */
+.btn-primary {
+  background: #5B6BB5;
+  color: #FFFFFF;
+}
 .disclaimer {
   text-align: center;
   padding: 40rpx 0;
@@ -184,25 +189,5 @@
   color: #3A9D12;
 }
 
-/* AI智能归类按钮 */
-.ai-section {
-  margin-top: 32rpx;
-  text-align: center;
-}
-.btn-ai {
-  background: linear-gradient(135deg, #5B6BB5, #7B8BD5);
-  color: #FFFFFF;
-  font-size: 28rpx;
-  font-weight: 600;
-  border-radius: 12rpx;
-  padding: 20rpx 0;
-  width: 100%;
-}
-.btn-ai[disabled] {
-  opacity: 0.6;
-}
-.ai-tip {
-  font-size: 22rpx;
-  color: #9CA3AF;
-  margin-top: 12rpx;
-}
+/* 说明：原 .btn-ai / .ai-section / .ai-tip 是已下线的"AI智能归类"按钮样式，
+   随该按钮一并删除（该按钮绑定的 aiClassify 在代码中并不存在）。 */

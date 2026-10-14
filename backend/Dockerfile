@@ -3,10 +3,9 @@ FROM python:3.11-slim
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir --timeout 120 -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple/
+RUN pip install --no-cache-dir --timeout 120 --prefer-binary -r requirements.txt -i https://mirrors.cloud.tencent.com/pypi/simple/
 
 COPY main.py .
-COPY cache.py .
 COPY data/ ./data/
 
 EXPOSE 8000

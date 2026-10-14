@@ -7,7 +7,7 @@
 
   <view class="section">
     <view class="section-title">产品介绍</view>
-    <view class="section-text">基于现行进出口税则的商品归类查询工具。输入商品名称，快速获取HS编码建议、税率、退税率及监管条件，支持本地搜索与AI增强双模式。</view>
+    <view class="section-text">基于现行进出口税则的商品归类查询工具。输入商品名称，检索税则数据库，返回HS编码候选、对应品目的进口关税与增值税，并展示所引用的税则号列。本工具为纯检索工具，不含AI生成或问答功能。</view>
   </view>
 
   <view class="section">
@@ -28,7 +28,7 @@
 
   <view class="section">
     <view class="section-title">免责声明</view>
-    <view class="disclaimer">本小程序提供的HS编码、税率及监管条件仅供参考，不构成法律意见或报关依据。商品归类的最终认定以海关官方裁定为准。建议对重要商品向海关申请预归类裁定。</view>
+    <view class="disclaimer">本小程序提供的HS编码、进口关税与增值税信息仅供参考，不构成法律意见或报关依据。本工具未收录出口退税率与监管条件。商品归类的最终认定以海关官方裁定为准。建议对重要商品向海关申请预归类裁定。</view>
   </view>
 
   <view class="section">

@@ -25,7 +25,7 @@
       <view class="result-header">
         <view class="hs-code" bindtap="copyCode" data-code="{{item.hs_code}}">{{item.hs_code}} 📋</view>
         <view class="confidence {{item.confidence >= 0.8 ? 'high' : item.confidence >= 0.6 ? 'mid' : 'low'}}">
-          匹配度 {{item.confidence}}
+          匹配度 {{item.confidence_pct}}%
         </view>
       </view>
       <view class="result-name">{{item.name}}</view>
@@ -51,9 +51,7 @@
       <view class="feedback-hint">点击复制邮箱，将您查询的商品名称发送给我们</view>
     </view>
     <view class="btn-group">
-      <button class="btn-ai" bindtap="aiClassify" loading="{{aiLoading}}" disabled="{{aiLoading}}">
-        {{aiLoading ? 'AI分析中...' : '🤖 试试AI智能归类'}}
-      </button>
+      <button class="btn-primary" bindtap="retry">重试一次</button>
       <button class="btn-secondary" bindtap="goBack">返回重新搜索</button>
     </view>
   </view>
@@ -61,5 +59,13 @@
   <!-- 免责声明 -->
   <view class="disclaimer">
     <text>{{disclaimer}}</text>
+  </view>
+  <view class="disclaimer" wx:if="{{recommendations.length > 0}}">
+    <text>⚠️ 本工具提供归类依据检索与材料整理，结果仅供参考，不构成申报依据，最终申报责任由申报主体承担。最终确定归类应依据《中华人民共和国进出口税则》、归类总规则和相关税则注释，如有争议以海关官方裁定或预裁定为准。</text>
+  </view>
+
+  <!-- 导出报告 -->
+  <view class="btn-group" wx:if="{{!loading}}">
+    <button class="btn-secondary" bindtap="copyReport" wx:if="{{recommendations.length > 0 || notFound}}">📋 复制归类报告</button>
   </view>
 </view>

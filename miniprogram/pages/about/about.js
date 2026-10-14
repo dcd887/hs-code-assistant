@@ -6,7 +6,7 @@ Page({
     email: 'hq15012670635@163.com',
     dataDate: '2026年税则',
     dataCount: '8972条',
-    source: '海关总署进出口税则',
+    source: '财政部《进出口税则》',
     icpNumber: '粤ICP备2026137218号'
   },
   onShow() {

@@ -11,16 +11,17 @@
 2. 按提示开通，选择「按量付费」（有免费额度，MVP阶段不花钱）
 3. 创建服务，服务名：`hs-code-api`
 
-### 2. 配置环境变量
-在云托管控制台 → 服务 → 版本管理 → 部署时配置环境变量：
+### 2. 配置环境变量（可选）
+后端不再持有任何大模型密钥，**部署不需要配置任何密钥**。
+以下为可选调优项，不配则使用默认值：
 
-| 变量名 | 值 |
-|---|---|
-| LLM_API_KEY | your-api-key-here |
-| LLM_BASE_URL | https://dashscope.aliyuncs.com/compatible-mode/v1 |
-| LLM_MODEL | qwen-plus |
+| 变量名 | 默认值 | 说明 |
+|---|---|---|
+| ALLOW_ORIGINS | `https://servicewechat.com,https://mp.weixin.qq.com` | CORS 白名单，逗号分隔 |
+| RATE_LIMIT_MAX | `120` | 每 IP 每分钟请求上限 |
 
 > 注意：环境变量在云托管控制台配置，不要写进代码或Dockerfile。
+> 若历史版本配置过 `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL`，可以删除，代码已不再读取。
 
 ### 3. 部署
 方式一（推荐）：微信开发者工具内上传
@@ -57,9 +58,20 @@ wx.cloud.callContainer({
 ```
 
 ### 6. 验证
-访问 `https://你的域名/` 应返回：
+访问 `https://你的域名/` 应返回（`version` 与数据 `meta` 都从代码单一来源读出，
+可用于确认线上部署的到底是哪一版代码与哪一版数据）：
 ```json
-{"status":"ok","service":"税则通","version":"1.0.0"}
+{
+  "status": "ok",
+  "service": "税则通",
+  "version": "1.1.0",
+  "data": {
+    "file": "hs_codes_full.json",
+    "records": 8972,
+    "non_zero_import_tariff": 6651,
+    "meta": { "version": "2026.1", "effective_date": "2026-01-01", "...": "..." }
+  }
+}
 ```
 
 ## 免费额度

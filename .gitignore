@@ -1,4 +1,4 @@
-﻿.venv/
+.venv/
 __pycache__/
 *.pyc
 .env
@@ -14,3 +14,12 @@ backend/*.bak_*
 *.bak_*
 *.bak
 
+# 数据/代码修复前的原文副本（保留在磁盘上以便回退，但不入库）
+*.orig-*
+*.codechange-*
+*.harden-*
+*.presetnames-*
+*.presetconf-*
+*.presetrates-*
+*.prerecover-*
+*.ai-removed-*

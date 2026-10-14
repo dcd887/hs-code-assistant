@@ -3,7 +3,7 @@
   <!-- 标题区 -->
   <view class="header">
     <view class="title">税则通</view>
-    <view class="subtitle">商品编码 · 税率 · 监管条件查询</view>
+    <view class="subtitle">商品编码 · 进口关税 · 增值税查询</view>
   </view>
 
   <!-- 搜索区 -->
@@ -55,8 +55,16 @@
     </view>
   </view>
 
+  <!-- 一级免责声明（合规必现） -->
+  <view class="disclaimer-card">
+    <view class="disclaimer-title">⚠️ 使用须知</view>
+    <view class="disclaimer-text">
+      本工具提供商品归类依据检索与材料整理，结果仅供参考，不构成申报依据，最终申报责任由申报主体承担。最终确定归类应依据《中华人民共和国进出口税则》、归类总规则和相关税则注释。如有争议，以海关官方裁定或预裁定为准。
+    </view>
+  </view>
+
   <!-- 底部说明 -->
   <view class="footer">
-    <text>本工具仅供参考，实际归类以海关核定为准</text>
+    <text>税则通 · 让商品归类更高效</text>
   </view>
 </view>
