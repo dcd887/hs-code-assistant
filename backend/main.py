@@ -247,6 +247,19 @@ SYNONYMS = {
     "螃蟹": ["蟹", "0306"],
     "大闸蟹": ["0306.3391"],
     "刺身": ["鱼片", "0304"],
+    # 俗称 → 税则用词。税则正文里只有"鲑科鱼/犀鳕科/中华绒螯蟹/杂碎"这类
+    # 专业名，查不到"三文鱼/黑线鳕/醉蟹/蹄筋"这些市面叫法，所以这里补的是
+    # **商品俗称**，不是某条测试串的特例；同义扩展是既有机制，品目取向仍由
+    # 下面的加工状态词规则决定（如盐腌→0305、鲜→0709）。
+    "三文鱼": ["鲑科鱼", "大麻哈鱼", "0304"],
+    "黑线鳕": ["犀鳕科", "鳕", "0305"],
+    "醉蟹": ["中华绒螯蟹", "0306"],
+    # 蹄筋=猪的食用杂碎（鲜冷归0206、干盐腌归0210）。用"猪杂碎"而不是泛词
+    # "杂碎"，否则家禽杂碎(0207)/肉骨粉(23章)会一起被拉进来。
+    "蹄筋": ["猪杂碎", "0210", "0206"],
+    # 蘑菇只指向"菌属"级别的税则用词，不写 0709/2003/0711 这类品目号：
+    # 否则品目内所有税号同分会并列，鲜蘑菇会排到芦笋(0709.20)上。
+    "蘑菇": ["蘑菇及块菌", "伞菌属蘑菇", "白蘑菇"],
     "小麦粉": ["面粉", "1101"],
     "花生油": ["1508"],
     "番茄酱": ["番茄沙司", "2103"],
@@ -673,6 +686,46 @@ def _check_preset(description: str) -> dict:
     return None
 
 
+# ========== 宽泛词 → 多候选澄清 ==========
+# 问题：像"奶粉"这种通用名在税则里对应多个合法品目（0402 乳及稀奶油/固状乳、
+# 1901.10 配方奶粉含婴儿配方）。此时返回单一"确定答案"就是误导——用户没给
+# 用途（普通乳粉 vs 婴儿配方），谁也不能替他定。机制是通用的：命中登记词就
+# 返回该词涉及的各品目代表条目 + 一句需要用户补充的信息，而不是硬给一个答案。
+# 只对**整条描述恰好等于**登记词时生效（"脱脂奶粉""奶粉（婴儿）"等更具体的
+# 描述仍走各自的预置/检索路径）。
+BROAD_TERMS = {
+    "奶粉": {
+        "prefixes": ("0402", "1901"),
+        "question": "该奶粉是普通乳粉（全脂/脱脂乳粉），还是婴儿/特殊配方奶粉？",
+        "note": "0402 为浓缩、加糖或其他甜物质的乳及稀奶油（含粉状/固状乳）；"
+                "1901.10 为配方奶粉（含婴儿配方奶粉）",
+    },
+}
+
+
+def _check_broad(description: str):
+    """宽泛词识别：整条描述恰好是登记在册的通用名时返回登记项，否则 None。"""
+    return BROAD_TERMS.get(description.strip().lower())
+
+
+def _broad_candidates(description: str, prefixes) -> list:
+    """宽泛词候选：每个相关品目取一条代表条目。
+
+    代表条目 = 该品目内检索分最高者（同分取库内先出现者，即条目最靠前的税号）；
+    该品目检索不到时退回库内该品目的第一条，保证每个品目都有代表，不编造。
+    """
+    rows = fuzzy_search(description, limit=50)
+    out = []
+    for p in prefixes:
+        hit = next((it for it in rows if it.get("hs_code", "").replace(".", "").startswith(p)), None)
+        if hit is None:
+            hit = next((it for it in HS_CODES
+                        if it.get("hs_code", "").replace(".", "").startswith(p)), None)
+        if hit is not None:
+            out.append(hit)
+    return out
+
+
 def _expand_keyword(kw: str) -> list:
     """扩展关键词：原词 + 同义词，去重保序。
     优化：优先匹配最长的同义词key，避免短词污染（如'笔记本电脑'匹配后不再匹配'电脑'）。"""
@@ -706,6 +759,73 @@ def _is_cjk(ch: str) -> bool:
 FRAGMENT_NAME_RE = re.compile(r"^[\s\u3000,;:.，；：、)）\]】]")
 
 
+# ========== 加工状态词 → 品目取向（只重排，不改数据、不增删候选） ==========
+# 问题：模糊检索只看字面命中，品名里的"盐腌/晒干/活/鲜"等**状态词**被忽略，
+# 于是"盐腌后晒干的黑线鳕鱼片"会命中"鲜、冷鱼"(0302)、"干的海蜇"会命中
+# 甲壳动物品目。而品目号本身就是"该状态"在税则里的位置，所以按状态重排：
+#   prefer  → 该品目正是这个状态的税则位置，加分
+#   demote  → 该品目只覆盖另一种状态（如 0302 只覆盖鲜/冷鱼），打折
+# 每条前缀都对应真实品目条文，不是针对某句测试串：
+#   盐腌/盐渍/晒干/熏制/醉制：0305(干、盐腌或盐渍的鱼；熏鱼)
+#                              0210(肉及食用杂碎，干、熏、盐腌或盐渍的)
+#                              0306(含"干、盐腌或盐渍的蟹")/0308(盐腌或盐渍的水生无脊椎)
+#                              0712(干蔬菜)   —— 排除 0302/0303/0304/0206/0709/0711
+#   水煮/煮熟/烹煮/蒸过：2002-2008(制作或保藏的蔬菜等)、1601/1602/1604/1605(制作或保藏的肉鱼蟹)
+#                               —— 排除 0711(暂时保藏，不适于直接食用)/0709(鲜或冷藏)
+#   活体：01 章活动物 —— 排除 02 章肉及杂碎、1601/1602 制品
+#   冰鲜/冷藏/生鲜/鲜：鲜、冷类品目 —— 排除干盐腌与制作保藏类品目
+#   鱼片/鱼肉/鱼排：0304(鲜、冷、冻鱼片及其他鱼肉)—— 形态词，与工艺词叠加时工艺词优先
+_STATE_RULES = (
+    (("盐腌", "盐渍", "腌制", "醉", "晒干", "风干", "干制", "干的", "熏制", "熏"),
+     ("0305", "0210", "0306", "0308", "0712"),
+     ("0302", "0303", "0304", "0206", "0709", "0711", "0602")),
+    (("水煮", "煮熟", "煮过", "烹煮", "蒸过"),
+     ("2002", "2003", "2004", "2005", "2008", "1601", "1602", "1604", "1605"),
+     ("0709", "0711", "0602")),
+    (("鲜活", "活体", "活的", "活"),
+     ("0101", "0102", "0103", "0104", "0105", "0106"),
+     ("0201", "0202", "0203", "0204", "0205", "0206", "0207", "0210", "1601", "1602")),
+    (("冰鲜", "冷藏", "生鲜", "鲜"),
+     ("0203", "0302", "0304", "0603", "0703", "0709", "0803", "0806"),
+     ("0305", "0210", "0711", "2003", "2005", "2008", "1601", "1602", "1604", "1605")),
+    (("鱼片", "鱼肉", "鱼排"), ("0304",), ()),
+)
+_STATE_PREFER_BONUS = 25.0
+_STATE_DEMOTE_FACTOR = 0.35
+
+
+def _active_states(kw: str):
+    """查询命中的状态规则，编译成 {4位品目前缀: [(加减, 值), ...]}（按规则表顺序）。
+
+    规则表里的前缀都是 4 位品目号，所以每个条目只需一次 `code[:4]` 查表；
+    编译成表是因为 fuzzy_search 要遍历 8972 条，逐条做十几次 startswith 太贵。
+    """
+    ops = {}
+    for triggers, prefer, demote in _STATE_RULES:
+        if any(t in kw for t in triggers):
+            for p in prefer:
+                ops.setdefault(p, []).append((True, _STATE_PREFER_BONUS))
+            for p in demote:
+                ops.setdefault(p, []).append((False, _STATE_DEMOTE_FACTOR))
+    return ops
+
+
+def _state_adjust(hs_code: str, score: float, states) -> float:
+    """按加工状态词重排：命中 prefer 加分，命中 demote 打折。只改分数，不改候选集。
+
+    同一品目同时被两条规则命中时（如"鱼片"偏好 0304、"晒干"排斥 0304），
+    按规则表顺序依次作用，与逐规则实现等价。
+    """
+    if not states:
+        return score
+    for is_prefer, val in states.get(hs_code[:4], ()):
+        if is_prefer:
+            score += val
+        else:
+            score *= val
+    return score
+
+
 def fuzzy_search(keyword: str, limit: int = 10, with_scores: bool = False) -> list:
     """中文模糊搜索：精确子串匹配优先，同义词扩展匹配，连续词匹配次之，单字匹配兜底，按相关度排序。
 
@@ -715,6 +835,9 @@ def fuzzy_search(keyword: str, limit: int = 10, with_scores: bool = False) -> li
     kw = keyword.lower().strip()
     if not kw:
         return []
+
+    # 加工状态词（盐腌/晒干/水煮/活/冰鲜…）决定候选该落在哪个品目，先算一次。
+    states = _active_states(kw)
 
     # 同义词扩展：同时用原词和同义词搜索
     keywords = _expand_keyword(kw)
@@ -817,6 +940,8 @@ def fuzzy_search(keyword: str, limit: int = 10, with_scores: bool = False) -> li
             # 它们不该排在正常商品名前面；这里只降权、不改数据，降权后仍可被检索到。
             if FRAGMENT_NAME_RE.match(name):
                 best_score *= 0.85
+            # 状态词重排（在 60 分门槛之后做，纯排序，不放宽/收紧召回）
+            best_score = _state_adjust(hs_code, best_score, states)
             scored.append((best_score, item))
 
     scored.sort(key=lambda x: x[0], reverse=True)
@@ -976,6 +1101,25 @@ def classify(payload: ClassifyRequest, request: Request):
     _rate_limit(request)
     if not payload.description.strip():
         raise HTTPException(status_code=400, detail="商品描述不能为空")
+
+    # 宽泛词先于预置表：通用名对应多个品目时，返回多候选请用户补充信息，
+    # 不给单一"确定答案"（预置表仍服务于更具体的描述）
+    broad = _check_broad(payload.description)
+    if broad:
+        cands = _broad_candidates(payload.description, broad["prefixes"])
+        if len(cands) >= 2:
+            return {
+                "status": "need_clarification",
+                "mode": "broad",
+                "recommendations": _format_search_results(cands, payload.description),
+                "clarification": {
+                    "question": broad["question"],
+                    "note": broad["note"],
+                    "hint": "补充用途/成分后重新查询，可得到确定的税号。",
+                },
+                "disclaimer": "该品名为通用名，对应多个税号，需补充信息才能确定归类；"
+                              "本结果仅供参考，不构成申报依据，最终归类以海关核定为准。",
+            }
 
     # P1-1: 先查常见商品预置表，命中直接返回
     preset = _check_preset(payload.description)
