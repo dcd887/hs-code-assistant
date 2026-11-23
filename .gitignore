@@ -23,3 +23,9 @@ backend/*.bak_*
 *.presetrates-*
 *.prerecover-*
 *.ai-removed-*
+
+# 审计备份与临时副本
+_backup_*/
+*.bak-*
+# 部署包解压目录（可由同名 zip 还原）
+hs-code-api-deploy_*/
