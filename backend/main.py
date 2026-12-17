@@ -287,6 +287,8 @@ SYNONYMS = {
 # P1-1: 常见商品预置表——高频商品直接返回正确税号，不走模糊匹配
 # 格式：关键词(小写) -> {hs_code, name, confidence, reason, basis, import_tariff, vat_rate, consumption_tax}
 PRESET_CODES = {
+    "点钞机": {"hs_code": "8472.9090", "name": "其他", "confidence": 0.99, "reason": "点钞机属于 8472.90 其他办公室用机器（验钞、点钞）", "basis": "依据：8472.90条文——其他办公室用机器；子目 9090 为其他", "import_tariff": 0.0, "vat_rate": 13, "consumption_tax": 0},
+    "卤鸡胗": {"hs_code": "1602.3299", "name": "其他", "confidence": 0.99, "reason": "卤制鸡胗为熟制鸡肉制品，归 1602.32", "basis": "依据：1602.32条文——鸡肉制品（熟制）", "import_tariff": 5.0, "vat_rate": 13, "consumption_tax": 0},
     "笔记本电脑": {"hs_code": "8471.3090", "name": "其他便携式自动数据处理设备", "confidence": 0.99, "reason": "便携式自动数据处理设备，重量≤10kg，带键盘和显示器", "basis": "依据：8471.30条文——便携式自动数据处理设备（重量≤10kg，至少有键盘和显示器）", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
     "手提电脑": {"hs_code": "8471.3090", "name": "其他便携式自动数据处理设备", "confidence": 0.99, "reason": "便携式自动数据处理设备，重量≤10kg，带键盘和显示器", "basis": "依据：8471.30条文——便携式自动数据处理设备（重量≤10kg，至少有键盘和显示器）", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
     "平板电脑": {"hs_code": "8471.3010", "name": "平板电脑", "confidence": 0.99, "reason": "便携式自动数据处理设备，无物理键盘，以触摸屏为主要输入", "basis": "依据：8471.30条文——便携式自动数据处理设备，子目3010为平板电脑", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
