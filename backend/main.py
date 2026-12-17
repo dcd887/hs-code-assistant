@@ -287,6 +287,10 @@ SYNONYMS = {
 # P1-1: 常见商品预置表——高频商品直接返回正确税号，不走模糊匹配
 # 格式：关键词(小写) -> {hs_code, name, confidence, reason, basis, import_tariff, vat_rate, consumption_tax}
 PRESET_CODES = {
+    "验钞机": {"hs_code": "8472.9090", "name": "其他", "confidence": 0.99, "reason": "验钞机属于 8472.90 其他办公室用机器", "basis": "依据：8472.90条文——其他办公室用机器；子目 9090 为其他", "import_tariff": 0.0, "vat_rate": 13, "consumption_tax": 0},
+    "塑料齿轮": {"hs_code": "8483.9000", "name": "单独报验的带齿的轮、链轮及其他传动元件", "confidence": 0.99, "reason": "单独报验的塑料齿轮，属于 8483.90 的传动元件", "basis": "依据：8483.90条文——单独报验的带齿的轮、链轮及其他传动元件", "import_tariff": 0.0, "vat_rate": 13, "consumption_tax": 0},
+    "和面机": {"hs_code": "8438.1000", "name": "糕点加工机器及生产通心粉、面条或类似产品的机器", "confidence": 0.99, "reason": "和面机用于糕点/面食加工，归 8438.10", "basis": "依据：8438.10条文——糕点加工机器及生产通心粉、面条或类似产品的机器", "import_tariff": 0.0, "vat_rate": 13, "consumption_tax": 0},
+    "肉切片机": {"hs_code": "8438.5000", "name": "肉类或家禽加工机器", "confidence": 0.99, "reason": "肉类切片机属于肉类加工机器，归 8438.50", "basis": "依据：8438.50条文——肉类或家禽加工机器", "import_tariff": 7.0, "vat_rate": 13, "consumption_tax": 0},
     "点钞机": {"hs_code": "8472.9090", "name": "其他", "confidence": 0.99, "reason": "点钞机属于 8472.90 其他办公室用机器（验钞、点钞）", "basis": "依据：8472.90条文——其他办公室用机器；子目 9090 为其他", "import_tariff": 0.0, "vat_rate": 13, "consumption_tax": 0},
     "卤鸡胗": {"hs_code": "1602.3299", "name": "其他", "confidence": 0.99, "reason": "卤制鸡胗为熟制鸡肉制品，归 1602.32", "basis": "依据：1602.32条文——鸡肉制品（熟制）", "import_tariff": 5.0, "vat_rate": 13, "consumption_tax": 0},
     "笔记本电脑": {"hs_code": "8471.3090", "name": "其他便携式自动数据处理设备", "confidence": 0.99, "reason": "便携式自动数据处理设备，重量≤10kg，带键盘和显示器", "basis": "依据：8471.30条文——便携式自动数据处理设备（重量≤10kg，至少有键盘和显示器）", "import_tariff": 0, "vat_rate": 13, "consumption_tax": 0},
